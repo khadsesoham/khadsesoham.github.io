@@ -21,7 +21,7 @@ My Cave
   * {{ post.date | date: "%Y-%m-%d" }} [{{ post.title }}]({{ post.url }})
   {% endfor %}
 <ul>
-  <li>Live Industry Feed
+  <li> Industry Feed
     <span id="feed-status" style="color:#555; font-size:12px;">(initializing...)</span>
     <span id="feed-countdown" style="color:#777; font-size:12px;"></span>
     <a href="#" id="refresh-feed" style="font-size:12px;">[sync now]</a>
@@ -45,10 +45,8 @@ My Cave
     </ul>
   </li>
 </ul>
-
 <script>
   let lastSyncedMinute = -1;
-
   async function loadIndustryFeed(query, elementId) {
     const container = document.getElementById(elementId);
     // Cache-busting timestamp ensures fresh results every single sync
