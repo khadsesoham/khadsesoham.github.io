@@ -37,7 +37,7 @@ My Cave
     <ul>
       <li>
         <details open>
-          <summary style="cursor:pointer;">Superintelligence &amp; AI Industry (10)</summary>
+          <summary style="cursor:pointer;">Superintelligence &amp; AI Industry </summary>
           <ul id="ai-live-feed">
             <li>Fetching fresh posts...</li>
           </ul>
@@ -45,7 +45,7 @@ My Cave
       </li>
       <li>
         <details open>
-          <summary style="cursor:pointer;">Electronics &amp; Semiconductor Industry (10)</summary>
+          <summary style="cursor:pointer;">Electronics &amp; Semiconductor Industry </summary>
           <ul id="elec-live-feed">
             <li>Fetching fresh posts...</li>
           </ul>
@@ -134,5 +134,6 @@ My Cave
   * Reconfigurable Spatial Tensor Dataflow Engine *(Filed Patent)*
   * [Traffic Sign Recognition and AutoML](/projects/traffic-sign-recognition-automl/)
   * [AMBA APB / AXI4 UVM 1.2 & SVA Verification Suite](/projects/amba-apb-axi4-uvm-sva/)
-  * LogEngine — High-Throughput C++17 Log Indexer
-  * Fault-Tolerant Distributed Task Queue *(Python AsyncIO / gRPC)*
+  * Automotive CAN 2.0B / RS-485 ECU Telemetry Node *(STM32 · 4-Layer KiCad PCB)*
+  * Electro-Hydraulic PLC & Drive Control System *(IEC 61131-3 ST/LD · Modbus TCP/IP)*
+  * Autonomous Sensor-Fusion & HIL Control Platform *(C++ · ROS2 · EKF)*
