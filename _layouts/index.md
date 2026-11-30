@@ -47,16 +47,18 @@ My Cave
 </ul>
 <script>
   let lastSyncedMinute = -1;
-  async function loadIndustryFeed(query, elementId) {
+
+  async function loadIndustryFeed(hnQuery, fallbackTag, elementId) {
     const container = document.getElementById(elementId);
-    // Cache-busting timestamp ensures fresh results every single sync
-    const url = `https://hn.algolia.com/api/v1/search_by_date?query=${encodeURIComponent(query)}&tags=story&hitsPerPage=10&_t=${Date.now()}`;
+    const hnUrl = `https://hn.algolia.com/api/v1/search_by_date?query=${encodeURIComponent(hnQuery)}&tags=story&hitsPerPage=10`;
 
     try {
-      const res = await fetch(url, { cache: 'no-store' });
+      const res = await fetch(hnUrl);
+      if (!res.ok) throw new Error('HN fetch failed');
       const data = await res.json();
-      container.innerHTML = '';
+      if (!data.hits || data.hits.length === 0) throw new Error('Empty HN results');
 
+      container.innerHTML = '';
       data.hits.forEach(item => {
         const link = item.url || `https://news.ycombinator.com/item?id=${item.objectID}`;
         const date = item.created_at ? item.created_at.slice(0, 10) : '';
@@ -65,7 +67,20 @@ My Cave
         container.appendChild(li);
       });
     } catch (err) {
-      container.innerHTML = '<li>Unable to load live feed right now.</li>';
+      // Automatic CORS-safe fallback if HN Algolia is unreachable
+      try {
+        const fbRes = await fetch(`https://dev.to/api/articles?tag=${fallbackTag}&per_page=10`);
+        const fbData = await fbRes.json();
+        container.innerHTML = '';
+        fbData.forEach(post => {
+          const date = post.published_at ? post.published_at.slice(0, 10) : '';
+          const li = document.createElement('li');
+          li.innerHTML = `${date} <a href="${post.url}" target="_blank" rel="noopener noreferrer">${post.title}</a>`;
+          container.appendChild(li);
+        });
+      } catch (fbErr) {
+        container.innerHTML = '<li>Unable to load live feed right now.</li>';
+      }
     }
   }
 
@@ -74,15 +89,14 @@ My Cave
     status.textContent = '(syncing...)';
 
     await Promise.all([
-      loadIndustryFeed('superintelligence OR AGI OR "AI model" OR LLM OR DeepMind OR OpenAI', 'ai-live-feed'),
-      loadIndustryFeed('semiconductor OR ASIC OR VLSI OR chip OR foundry OR electronics OR FPGA', 'elec-live-feed')
+      loadIndustryFeed('AI LLM AGI superintelligence', 'ai', 'ai-live-feed'),
+      loadIndustryFeed('semiconductor chip ASIC VLSI electronics', 'hardware', 'elec-live-feed')
     ]);
 
     const istTime = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Kolkata', hour12: false });
     status.textContent = `(synced ${istTime} IST)`;
   }
 
-  // Runs in lockstep with your site clock every second
   function tickFeedWithClock() {
     const now = new Date();
     const sec = now.getSeconds();
@@ -91,7 +105,6 @@ My Cave
 
     document.getElementById('feed-countdown').textContent = `· next sync in ${remaining}s`;
 
-    // Trigger a fresh fetch right when the clock rolls over to :00
     if (sec === 0 && min !== lastSyncedMinute) {
       lastSyncedMinute = min;
       refreshAllFeeds();
@@ -103,11 +116,11 @@ My Cave
     refreshAllFeeds();
   });
 
-  // Initial fetch on page load, then lock to the 1-second clock tick
   refreshAllFeeds();
   tickFeedWithClock();
   setInterval(tickFeedWithClock, 1000);
 </script>
+
 * Projects & Work
   * Reconfigurable Spatial Tensor Dataflow Engine *(Filed Patent)*
   * [Traffic Sign Recognition and AutoML](/projects/traffic-sign-recognition-automl/)
