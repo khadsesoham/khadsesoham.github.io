@@ -24,28 +24,42 @@
     pre { padding: 12px; overflow-x: auto; }
     table { border-collapse: collapse; width: 100%; margin: 16px 0; }
     th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-    .live-clock {
-      color: #555;
+    .terminal-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      color: #444;
       font-size: 13px;
-      margin-bottom: 18px;
+      border-bottom: 1px dashed #ccc;
+      padding-bottom: 8px;
+      margin-bottom: 24px;
     }
   </style>
 </head>
 <body>
-  <div class="live-clock" id="live-clock"></div>
+  <div class="terminal-bar">
+    <span id="clock-ist">IST (Pune): --:--:--</span>
+    <span id="clock-utc">UTC: --:--:--</span>
+  </div>
 
   {{ content }}
 
   <script>
-    function updateClock() {
+    function updateDualClock() {
       const now = new Date();
-      const dateStr = now.toLocaleDateString('en-CA'); // YYYY-MM-DD
-      const timeStr = now.toLocaleTimeString('en-GB', { hour12: false }); // HH:MM:SS
-      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-      document.getElementById('live-clock').textContent = `${dateStr} ${timeStr} (${tz})`;
+
+      const istDate = now.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+      const istTime = now.toLocaleTimeString('en-GB', { timeZone: 'Asia/Kolkata', hour12: false });
+
+      const utcDate = now.toLocaleDateString('en-CA', { timeZone: 'UTC' });
+      const utcTime = now.toLocaleTimeString('en-GB', { timeZone: 'UTC', hour12: false });
+
+      document.getElementById('clock-ist').textContent = `IST (Pune) ${istDate} ${istTime}`;
+      document.getElementById('clock-utc').textContent = `UTC ${utcDate} ${utcTime}`;
     }
-    updateClock();
-    setInterval(updateClock, 1000);
+    updateDualClock();
+    setInterval(updateDualClock, 1000);
   </script>
 </body>
 </html>
