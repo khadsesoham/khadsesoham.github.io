@@ -24,7 +24,7 @@
       --border: #30363d;
     }
     body {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-family: monospace;
       max-width: 640px;
       margin: 48px auto;
       padding: 0 20px;
@@ -55,6 +55,7 @@
       padding-bottom: 8px;
       margin-bottom: 24px;
     }
+    .bar-actions { display: flex; gap: 10px; align-items: center; }
     .theme-btn {
       background: none;
       border: none;
@@ -64,6 +65,88 @@
       cursor: pointer;
       text-decoration: underline;
     }
+    .wavedrom-wrap {
+      overflow-x: auto;
+      margin: 16px 0;
+      padding: 8px 0;
+    }
+    [data-theme="dark"] .wavedrom-wrap svg {
+      filter: invert(0.9) hue-rotate(180deg);
+    }
+
+    /* Ctrl+K Command Palette Modal */
+    #cmd-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 9999;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 10vh;
+    }
+    #cmd-backdrop.open { display: flex; }
+    #cmd-modal {
+      width: 92%;
+      max-width: 580px;
+      background: var(--bg);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      font-family: monospace;
+      font-size: 14px;
+    }
+    .cmd-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      background: var(--code-bg);
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .cmd-input-row {
+      display: flex;
+      align-items: center;
+      padding: 10px 12px;
+      border-bottom: 1px dashed var(--border);
+      gap: 8px;
+    }
+    .cmd-prompt { color: var(--link); font-weight: bold; }
+    #cmd-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--fg);
+      font: inherit;
+    }
+    .cmd-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--code-bg);
+    }
+    .cmd-chip {
+      background: var(--bg);
+      color: var(--link);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .cmd-chip:hover { text-decoration: underline; }
+    #cmd-output {
+      padding: 12px;
+      max-height: 300px;
+      overflow-y: auto;
+      line-height: 1.5;
+    }
+    #cmd-output ul { margin: 4px 0; padding-left: 1.2rem; }
   </style>
   <script>
     (function() {
@@ -74,12 +157,41 @@
 </head>
 <body>
   <div class="terminal-bar">
-    <span id="clock-ist">IST (Pune): --:--:--</span>
-    <span id="clock-utc">UTC: --:--:--</span>
-    <button class="theme-btn" id="theme-toggle" type="button">[dark]</button>
+    <span id="clock-ist">IST (Pune) --:--:--</span>
+    <span id="clock-utc">UTC --:--:--</span>
+    <span class="bar-actions">
+      <button class="theme-btn" id="cmd-open-btn" type="button">[ctrl+k]</button>
+      <button class="theme-btn" id="theme-toggle" type="button">[dark]</button>
+    </span>
   </div>
 
   {{ content }}
+
+  <!-- Ctrl+K Command-Line Palette -->
+  <div id="cmd-backdrop" role="dialog" aria-modal="true" aria-label="Terminal Command Palette">
+    <div id="cmd-modal">
+      <div class="cmd-header">
+        <span>soham@silicon:~ (Press ESC to close)</span>
+        <button class="theme-btn" id="cmd-close-btn" type="button">[x]</button>
+      </div>
+      <div class="cmd-input-row">
+        <span class="cmd-prompt">$</span>
+        <input id="cmd-input" type="text" placeholder="Type a command: help, patents, skills, projects, resume, lab, roofline..." autocomplete="off" spellcheck="false">
+      </div>
+      <div class="cmd-chips">
+        <button type="button" class="cmd-chip" data-cmd="patents">patents</button>
+        <button type="button" class="cmd-chip" data-cmd="skills">skills</button>
+        <button type="button" class="cmd-chip" data-cmd="projects">projects</button>
+        <button type="button" class="cmd-chip" data-cmd="resume">resume.pdf</button>
+        <button type="button" class="cmd-chip" data-cmd="lab">webgpu-lab</button>
+        <button type="button" class="cmd-chip" data-cmd="roofline">roofline</button>
+        <button type="button" class="cmd-chip" data-cmd="contact">contact</button>
+      </div>
+      <div id="cmd-output">
+        <div>Type a command or click a shortcut above. Available: <code>patents</code>, <code>skills</code>, <code>projects</code>, <code>resume</code>, <code>experience</code>, <code>lab</code>, <code>roofline</code>, <code>contact</code>, <code>clear</code>.</div>
+      </div>
+    </div>
+  </div>
 
   <script>
     function updateDualClock() {
@@ -111,6 +223,155 @@
       syncThemeLabel();
     });
     syncThemeLabel();
+
+    /* Ctrl+K Terminal Logic */
+    var backdrop = document.getElementById('cmd-backdrop');
+    var cmdInput = document.getElementById('cmd-input');
+    var cmdOutput = document.getElementById('cmd-output');
+
+    var commands = {
+      help: function() {
+        return '<strong>Available Commands:</strong><ul>' +
+          '<li><code>patents</code> — Granted & filed Indian patents</li>' +
+          '<li><code>skills</code> — RTL/UVM, Embedded C/STM32, Fieldbus & PCB stack</li>' +
+          '<li><code>projects</code> — Silicon, UVM verification & edge ML builds</li>' +
+          '<li><code>experience</code> — ISRO (BSERC), VIT Control Lab & Samsung–IISc</li>' +
+          '<li><code>resume</code> — Direct download of Soham_Khadse_Resume.pdf</li>' +
+          '<li><code>lab</code> — Open In-Browser WebGPU Inference Lab</li>' +
+          '<li><code>roofline</code> — Open AI Silicon Roofline Calculator</li>' +
+          '<li><code>contact</code> — Email, LinkedIn & UC Berkeley / VIT info</li>' +
+          '<li><code>clear</code> — Clear terminal output</li>' +
+          '</ul>';
+      },
+      patents: function() {
+        return '<strong>Patents & IP:</strong><ul>' +
+          '<li><strong>Granted Indian Patent (No. 202321019380A):</strong> Automatic System to Reduce Water Losses in Solar Water Heating System — microcontroller electromechanical sensing & relay actuation prototype.</li>' +
+          '<li><strong>Filed Indian Patent (No. IN202621131302):</strong> Reconfigurable Spatial Tensor Dataflow Hardware Accelerator with automated SystemVerilog Assertion (SVA) formal verification.</li>' +
+          '</ul>';
+      },
+      skills: function() {
+        return '<strong>Technical Stack:</strong><ul>' +
+          '<li><strong>Silicon & Verification:</strong> SystemVerilog, Verilog, UVM 1.2, SVA, RTL Design, STA, CDC</li>' +
+          '<li><strong>Bus Protocols:</strong> AMBA AXI4, AMBA APB, CAN 2.0B, RS-485/422, Modbus TCP/IP, SPI, I2C, UART, I2S, DMA</li>' +
+          '<li><strong>Embedded & Control:</strong> STM32, ESP32, Bare-Metal C, RTOS, IEC 61131-3 PLC (ST/LD/FBD), MATLAB/Simulink, PID & State-Space Control</li>' +
+          '<li><strong>PCB, RF & Tooling:</strong> KiCad (4-layer EMI/EMC), RF Link Budgets (915 MHz/2.4 GHz), CCSDS, Linux, C++, Python, Git, CMake</li>' +
+          '</ul>';
+      },
+      projects: function() {
+        return '<strong>Featured Projects:</strong><ul>' +
+          '<li><a href="/projects/amba-apb-axi4-uvm-sva/">AMBA APB / AXI4 UVM 1.2 & SVA Verification Suite</a> (98.4% coverage)</li>' +
+          '<li><strong>Reconfigurable Spatial Tensor Dataflow Engine</strong> (Filed Patent IN202621131302)</li>' +
+          '<li><strong>Automotive CAN 2.0B / RS-485 ECU Telemetry Node</strong> (4-layer KiCad PCB, 1 Mbps zero-loss)</li>' +
+          '<li><a href="/projects/traffic-sign-recognition-automl/">Traffic Sign Recognition and AutoML</a></li>' +
+          '<li><a href="/lab/">WebGPU Inference Lab</a> · <a href="/tools/roofline/">AI Silicon Roofline Calculator</a></li>' +
+          '</ul>';
+      },
+      experience: function() {
+        return '<strong>Research & Internships:</strong><ul>' +
+          '<li><strong>ISRO (Bharat Space Education Research Center)</strong> — Robotics & Autonomous Systems Intern (Oct–Dec 2025): C++/Python HIL pipelines (-38% latency), 99.6% UART/RS-485 reliability.</li>' +
+          '<li><strong>VIT Pune Embedded & Control Lab</strong> — Undergraduate Researcher (Aug 2025–Jan 2026): Discrete-time PID/state-space controllers (-42% tracking error).</li>' +
+          '<li><strong>Samsung–IISc Research Fellow (ISWDP Cohort 8)</strong> — Digital VLSI & RTL-to-GDSII certification.</li>' +
+          '</ul>';
+      },
+      contact: function() {
+        return '<strong>Connect with Soham Khadse:</strong><ul>' +
+          '<li><strong>Education:</strong> B.Tech Instrumentation & Control, VIT Pune (8.6 CPI) · BS Electronic Systems, IIT Madras · Visiting Exchange, UC Berkeley EECS (Spring 2027)</li>' +
+          '<li><strong>Email:</strong> <a href="mailto:sohamm.khadse@gmail.com">sohamm.khadse@gmail.com</a></li>' +
+          '<li><strong>LinkedIn:</strong> <a href="https://www.linkedin.com/in/soham-khadse-" target="_blank" rel="noopener noreferrer">linkedin.com/in/soham-khadse-</a></li>' +
+          '</ul>';
+      },
+      resume: function() {
+        var a = document.createElement('a');
+        a.href = '/resume.pdf';
+        a.download = 'Soham_Khadse_Resume.pdf';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        return 'Downloading <strong>Soham_Khadse_Resume.pdf</strong>... (<a href="/resume.pdf" target="_blank" rel="noopener noreferrer">open in new tab</a>)';
+      },
+      lab: function() {
+        window.location.href = '/lab/';
+        return 'Navigating to /lab/...';
+      },
+      roofline: function() {
+        window.location.href = '/tools/roofline/';
+        return 'Navigating to /tools/roofline/...';
+      },
+      about: function() {
+        window.location.href = '/about/';
+        return 'Navigating to /about/...';
+      },
+      home: function() {
+        window.location.href = '/';
+        return 'Navigating to /...';
+      }
+    };
+
+    function openPalette() {
+      backdrop.classList.add('open');
+      cmdInput.value = '';
+      cmdInput.focus();
+    }
+    function closePalette() {
+      backdrop.classList.remove('open');
+    }
+
+    function runCommand(raw) {
+      var cmd = raw.trim().toLowerCase();
+      if (!cmd) return;
+      if (cmd === 'clear') {
+        cmdOutput.innerHTML = '<div>Terminal cleared. Type <code>help</code> for commands.</div>';
+        return;
+      }
+      if (commands[cmd]) {
+        cmdOutput.innerHTML = '<div style="color:var(--muted); margin-bottom:6px;">$ ' + cmd + '</div>' + commands[cmd]();
+        return;
+      }
+      // Fuzzy keyword match
+      var keys = Object.keys(commands);
+      var match = keys.find(function(k) { return k.indexOf(cmd) !== -1 || cmd.indexOf(k) !== -1; });
+      if (match) {
+        cmdOutput.innerHTML = '<div style="color:var(--muted); margin-bottom:6px;">$ ' + match + '</div>' + commands[match]();
+      } else {
+        cmdOutput.innerHTML = '<div style="color:var(--muted);">$ ' + cmd + '</div><div>Command not found. Try: <code>patents</code>, <code>skills</code>, <code>projects</code>, <code>resume</code>, <code>experience</code>, <code>contact</code>, or <code>help</code>.</div>';
+      }
+    }
+
+    document.addEventListener('keydown', function(e) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (backdrop.classList.contains('open')) closePalette();
+        else openPalette();
+      } else if (e.key === 'Escape' && backdrop.classList.contains('open')) {
+        closePalette();
+      }
+    });
+
+    cmdInput.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') {
+        runCommand(cmdInput.value);
+        cmdInput.value = '';
+      }
+    });
+
+    document.getElementById('cmd-open-btn').addEventListener('click', openPalette);
+    document.getElementById('cmd-close-btn').addEventListener('click', closePalette);
+    backdrop.addEventListener('click', function(e) {
+      if (e.target === backdrop) closePalette();
+    });
+    document.querySelectorAll('.cmd-chip').forEach(function(chip) {
+      chip.addEventListener('click', function() {
+        runCommand(chip.dataset.cmd);
+        cmdInput.focus();
+      });
+    });
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/wavedrom/3.5.0/skins/default.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/wavedrom/3.5.0/wavedrom.min.js"></script>
+  <script>
+    window.addEventListener('load', function() {
+      if (window.WaveDrom) WaveDrom.ProcessAll();
+    });
   </script>
 </body>
 </html>
