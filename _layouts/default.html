@@ -5,61 +5,112 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{{ page.title | default: site.title }}</title>
   <style>
+    :root {
+      --bg: #ffffff;
+      --fg: #111111;
+      --muted: #555555;
+      --link: #0000ee;
+      --visited: #551a8b;
+      --code-bg: #f5f5f5;
+      --border: #cccccc;
+    }
+    [data-theme="dark"] {
+      --bg: #0d1117;
+      --fg: #e6edf3;
+      --muted: #8b949e;
+      --link: #58a6ff;
+      --visited: #bc8cff;
+      --code-bg: #161b22;
+      --border: #30363d;
+    }
     body {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       max-width: 720px;
       margin: 48px auto;
       padding: 0 20px;
       line-height: 1.65;
-      color: #111;
-      background: #fff;
+      color: var(--fg);
+      background: var(--bg);
       font-size: 15px;
+      transition: background 0.15s ease, color 0.15s ease;
     }
     h1 { font-size: 2rem; margin-bottom: 0.25rem; }
-    a { color: #0000ee; text-decoration: underline; }
-    a:visited { color: #551a8b; }
+    a { color: var(--link); text-decoration: underline; }
+    a:visited { color: var(--visited); }
     ul { padding-left: 1.4rem; }
     li { margin: 0.2rem 0; }
-    pre, code { background: #f5f5f5; padding: 2px 5px; border-radius: 3px; }
-    pre { padding: 12px; overflow-x: auto; }
+    pre, code { background: var(--code-bg); padding: 2px 5px; border-radius: 3px; }
+    pre { padding: 12px; overflow-x: auto; border: 1px solid var(--border); }
     table { border-collapse: collapse; width: 100%; margin: 16px 0; }
-    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+    th, td { border: 1px solid var(--border); padding: 8px; text-align: left; }
     .terminal-bar {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
+      align-items: center;
       gap: 8px;
-      color: #444;
+      color: var(--muted);
       font-size: 13px;
-      border-bottom: 1px dashed #ccc;
+      border-bottom: 1px dashed var(--border);
       padding-bottom: 8px;
       margin-bottom: 24px;
     }
+    .theme-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      font: inherit;
+      color: var(--link);
+      cursor: pointer;
+      text-decoration: underline;
+    }
   </style>
+  <script>
+    (function() {
+      var saved = localStorage.getItem('theme');
+      if (saved === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+    })();
+  </script>
 </head>
 <body>
   <div class="terminal-bar">
     <span id="clock-ist">IST (Pune): --:--:--</span>
     <span id="clock-utc">UTC: --:--:--</span>
+    <button class="theme-btn" id="theme-toggle" type="button">[dark]</button>
   </div>
 
   {{ content }}
 
   <script>
     function updateDualClock() {
-      const now = new Date();
-
-      const istDate = now.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
-      const istTime = now.toLocaleTimeString('en-GB', { timeZone: 'Asia/Kolkata', hour12: false });
-
-      const utcDate = now.toLocaleDateString('en-CA', { timeZone: 'UTC' });
-      const utcTime = now.toLocaleTimeString('en-GB', { timeZone: 'UTC', hour12: false });
-
-      document.getElementById('clock-ist').textContent = `IST (Pune) ${istDate} ${istTime}`;
-      document.getElementById('clock-utc').textContent = `UTC ${utcDate} ${utcTime}`;
+      var now = new Date();
+      var istDate = now.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+      var istTime = now.toLocaleTimeString('en-GB', { timeZone: 'Asia/Kolkata', hour12: false });
+      var utcDate = now.toLocaleDateString('en-CA', { timeZone: 'UTC' });
+      var utcTime = now.toLocaleTimeString('en-GB', { timeZone: 'UTC', hour12: false });
+      document.getElementById('clock-ist').textContent = 'IST (Pune) ' + istDate + ' ' + istTime;
+      document.getElementById('clock-utc').textContent = 'UTC ' + utcDate + ' ' + utcTime;
     }
     updateDualClock();
     setInterval(updateDualClock, 1000);
+
+    var toggleBtn = document.getElementById('theme-toggle');
+    function syncThemeLabel() {
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      toggleBtn.textContent = isDark ? '[light]' : '[dark]';
+    }
+    toggleBtn.addEventListener('click', function() {
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      if (isDark) {
+        document.documentElement.removeAttribute('data-theme');
+        localStorage.setItem('theme', 'light');
+      } else {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        localStorage.setItem('theme', 'dark');
+      }
+      syncThemeLabel();
+    });
+    syncThemeLabel();
   </script>
 </body>
 </html>
