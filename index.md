@@ -21,6 +21,6 @@ My Cave
 * Projects & Work
   * Reconfigurable Spatial Tensor Dataflow Engine *(Filed Patent)*
   * [Traffic Sign Recognition and AutoML](/projects/traffic-sign-recognition-automl/)
-  * AMBA APB / AXI4 UVM 1.2 & SVA Verification Suite
+  * [AMBA APB / AXI4 UVM 1.2 & SVA Verification Suite](/projects/amba-apb-axi4-uvm-sva/)
   * LogEngine — High-Throughput C++17 Log Indexer
   * Fault-Tolerant Distributed Task Queue *(Python AsyncIO / gRPC)*
