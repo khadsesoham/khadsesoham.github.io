@@ -95,9 +95,9 @@ Whether you’re here for the hardware notes, systems benchmarks, or just explor
 ## Let’s Connect
 
 - *Email* : sohamm.khadse@gmail.com
-- *GitHub* : [github.com/khadsesoham](https://github.com/khadsesoham)
+- *GitHub* : [https://khadsesoham.github.io/](https://khadsesoham.github.io/)
 - *LinkedIn* : [linkedin.com/in/soham-khadse-](https://linkedin.com/in/soham-khadse-)
 
 ///// /////
 
-*Thanks for visiting my corner of the internet! I hope you find something useful in my notes on custom silicon and deterministic systems engineering.*
+*Thanks for visiting my corner of the internet! I hope you find something useful in my cave on custom silicon and deterministic systems engineering.*
