@@ -11,6 +11,7 @@ My Cave
   * [about me](/about/)
   * [motivation](/motivation/)
   * [webgpu inference lab](/lab/)
+  * [ai silicon roofline calculator](/tools/roofline/)
   * [linkedin](https://linkedin.com/in/soham-khadse-)
 * Blogs by category
   * Custom AI Silicon & VLSI
