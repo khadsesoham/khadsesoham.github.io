@@ -10,6 +10,7 @@ My Cave
 * info
   * [about me](/about/)
   * [motivation](/motivation/)
+  * [webgpu inference lab](/lab/)
   * [linkedin](https://linkedin.com/in/soham-khadse-)
 * Blogs by category
   * Custom AI Silicon & VLSI
