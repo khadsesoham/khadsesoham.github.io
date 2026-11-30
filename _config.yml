@@ -1,0 +1,4 @@
+title: Soham Khadse
+description: Research notes across custom AI hardware, RTL verification, and deterministic systems engineering.
+markdown: kramdown
+permalink: /:year/:month/:day/:title/
