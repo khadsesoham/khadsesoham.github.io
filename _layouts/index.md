@@ -5,7 +5,7 @@ title: Soham Khadse
 
 # Soham Khadse
 
-My Lab Notes
+My Cave
 
 * info
   * [about me](/about)
