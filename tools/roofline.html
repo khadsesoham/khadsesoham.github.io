@@ -1,0 +1,214 @@
+---
+layout: default
+title: "ai silicon roofline calculator"
+permalink: /tools/roofline/
+---
+
+<p><a href="/">[..]</a></p>
+
+<h1>AI Silicon Roofline Calculator</h1>
+<p style="color: var(--muted); font-size: 14px;">
+  Interactive log-log Roofline model for AI accelerators. Adjust peak compute, HBM bandwidth,
+  precision, and workload arithmetic intensity to inspect the ridge point and bottleneck regime.
+</p>
+
+<div style="border: 1px dashed var(--border); padding: 14px; margin: 18px 0;">
+  <div style="margin-bottom: 12px; font-size: 13px;">
+    <strong>Presets:</strong>
+    <button type="button" class="preset-btn" data-tops="989" data-bw="3.35" data-prec="FP16" style="font:inherit; cursor:pointer; background:var(--code-bg); color:var(--fg); border:1px solid var(--border); padding:2px 6px;">[H100 SXM]</button>
+    <button type="button" class="preset-btn" data-tops="4500" data-bw="8.0" data-prec="FP8" style="font:inherit; cursor:pointer; background:var(--code-bg); color:var(--fg); border:1px solid var(--border); padding:2px 6px;">[B200]</button>
+    <button type="button" class="preset-btn" data-tops="256" data-bw="0.256" data-prec="INT4" style="font:inherit; cursor:pointer; background:var(--code-bg); color:var(--fg); border:1px solid var(--border); padding:2px 6px;">[Edge NPU]</button>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; font-size: 13px;">
+    <label>
+      Peak Compute (TOPS)
+      <input id="in-tops" type="number" step="any" min="1" value="989" style="width:100%; box-sizing:border-box; margin-top:4px; padding:5px; font:inherit; background:var(--code-bg); color:var(--fg); border:1px solid var(--border);">
+    </label>
+    <label>
+      HBM Bandwidth (TB/s)
+      <input id="in-bw" type="number" step="any" min="0.01" value="3.35" style="width:100%; box-sizing:border-box; margin-top:4px; padding:5px; font:inherit; background:var(--code-bg); color:var(--fg); border:1px solid var(--border);">
+    </label>
+    <label>
+      Precision
+      <select id="in-prec" style="width:100%; box-sizing:border-box; margin-top:4px; padding:5px; font:inherit; background:var(--code-bg); color:var(--fg); border:1px solid var(--border);">
+        <option value="FP16" selected>FP16 (2 B/param)</option>
+        <option value="FP8">FP8 (1 B/param)</option>
+        <option value="INT4">INT4 (0.5 B/param)</option>
+      </select>
+    </label>
+    <label>
+      Workload AI (OPs/Byte)
+      <input id="in-ai" type="number" step="any" min="0.1" value="64" style="width:100%; box-sizing:border-box; margin-top:4px; padding:5px; font:inherit; background:var(--code-bg); color:var(--fg); border:1px solid var(--border);">
+    </label>
+  </div>
+
+  <div style="margin-top: 10px; font-size: 12px; color: var(--muted);">
+    <strong>Quick Workload AI:</strong>
+    <a href="#" class="ai-preset" data-ai="1">LLM Decode B=1 (1)</a> ·
+    <a href="#" class="ai-preset" data-ai="16">Decode B=16 (16)</a> ·
+    <a href="#" class="ai-preset" data-ai="128">Conv / GEMM (128)</a> ·
+    <a href="#" class="ai-preset" data-ai="512">LLM Prefill (512)</a>
+  </div>
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Metric</th>
+      <th>Value</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Bottleneck Regime</strong></td>
+      <td id="out-regime">--</td>
+    </tr>
+    <tr>
+      <td><strong>Ridge Point (OPs / Byte)</strong></td>
+      <td id="out-ridge">--</td>
+    </tr>
+    <tr>
+      <td><strong>Attainable Performance</strong></td>
+      <td id="out-perf">--</td>
+    </tr>
+    <tr>
+      <td><strong>Compute Utilization</strong></td>
+      <td id="out-util">--</td>
+    </tr>
+  </tbody>
+</table>
+
+<div style="border: 1px solid var(--border); padding: 10px; background: var(--code-bg); overflow-x: auto;">
+  <svg id="roofline-svg" viewBox="0 0 640 340" style="width: 100%; height: auto; display: block;"></svg>
+</div>
+
+<script>
+  const inTops = document.getElementById('in-tops');
+  const inBw = document.getElementById('in-bw');
+  const inPrec = document.getElementById('in-prec');
+  const inAi = document.getElementById('in-ai');
+
+  const outRegime = document.getElementById('out-regime');
+  const outRidge = document.getElementById('out-ridge');
+  const outPerf = document.getElementById('out-perf');
+  const outUtil = document.getElementById('out-util');
+  const svg = document.getElementById('roofline-svg');
+
+  const precScale = { FP16: 1, FP8: 2, INT4: 4 };
+  let lastPrec = 'FP16';
+
+  // Scale Peak TOPS automatically when switching precision
+  inPrec.addEventListener('change', () => {
+    const newPrec = inPrec.value;
+    const ratio = precScale[newPrec] / precScale[lastPrec];
+    const currentTops = parseFloat(inTops.value) || 100;
+    inTops.value = +(currentTops * ratio).toFixed(2);
+    lastPrec = newPrec;
+    renderRoofline();
+  });
+
+  document.querySelectorAll('.preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      inTops.value = btn.dataset.tops;
+      inBw.value = btn.dataset.bw;
+      inPrec.value = btn.dataset.prec;
+      lastPrec = btn.dataset.prec;
+      renderRoofline();
+    });
+  });
+
+  document.querySelectorAll('.ai-preset').forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      inAi.value = link.dataset.ai;
+      renderRoofline();
+    });
+  });
+
+  [inTops, inBw, inAi].forEach(el => el.addEventListener('input', renderRoofline));
+
+  function renderRoofline() {
+    const peakTops = Math.max(0.1, parseFloat(inTops.value) || 1);
+    const bwTBs = Math.max(0.001, parseFloat(inBw.value) || 1);
+    const ai = Math.max(0.1, parseFloat(inAi.value) || 1);
+
+    // Ridge point = Peak TOPS / Bandwidth (TB/s) => OPs/Byte
+    const ridge = peakTops / bwTBs;
+    const attainable = Math.min(peakTops, ai * bwTBs);
+    const util = (attainable / peakTops) * 100;
+    const isMemoryBound = ai < ridge;
+
+    outRegime.innerHTML = isMemoryBound
+      ? '<strong style="color:#d9534f;">MEMORY-BOUND</strong> (Increase batch size / weight reuse or HBM BW)'
+      : '<strong style="color:#2ea043;">COMPUTE-BOUND</strong> (Saturating MAC/Tensor array)';
+    outRidge.textContent = ridge.toFixed(1) + ' OPs/Byte (' + inPrec.value + ')';
+    outPerf.textContent = attainable.toFixed(2) + ' TOPS (of ' + peakTops.toFixed(1) + ' Peak)';
+    outUtil.textContent = util.toFixed(1) + '%';
+
+    // Log-log plot bounds
+    const minX = 0.25, maxX = Math.max(2048, ridge * 8, ai * 4);
+    const minY = Math.max(0.1, bwTBs * minX * 0.5);
+    const maxY = peakTops * 2.5;
+
+    const padL = 62, padR = 24, padT = 24, padB = 44;
+    const W = 640, H = 340;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+
+    const mapX = (v) => padL + ((Math.log10(v) - Math.log10(minX)) / (Math.log10(maxX) - Math.log10(minX))) * plotW;
+    const mapY = (v) => padT + plotH - ((Math.log10(v) - Math.log10(minY)) / (Math.log10(maxY) - Math.log10(minY))) * plotH;
+
+    let grid = '';
+    for (let p = -1; p <= 4; p++) {
+      const xv = Math.pow(10, p);
+      if (xv >= minX && xv <= maxX) {
+        const x = mapX(xv);
+        grid += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${padT + plotH}" stroke="var(--border)" stroke-dasharray="2,3" />`;
+        grid += `<text x="${x}" y="${padT + plotH + 16}" text-anchor="middle" fill="var(--muted)" font-size="11">${xv}</text>`;
+      }
+      const yv = Math.pow(10, p);
+      if (yv >= minY && yv <= maxY) {
+        const y = mapY(yv);
+        grid += `<line x1="${padL}" y1="${y}" x2="${padL + plotW}" y2="${y}" stroke="var(--border)" stroke-dasharray="2,3" />`;
+        grid += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="var(--muted)" font-size="11">${yv}</text>`;
+      }
+    }
+
+    const xStart = mapX(minX);
+    const yStart = mapY(Math.min(peakTops, minX * bwTBs));
+    const xRidge = mapX(ridge);
+    const yPeak = mapY(peakTops);
+    const xEnd = mapX(maxX);
+
+    const xDot = mapX(ai);
+    const yDot = mapY(attainable);
+    const dotColor = isMemoryBound ? '#d9534f' : '#2ea043';
+
+    svg.innerHTML = `
+      ${grid}
+      <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="var(--fg)" />
+      <line x1="${padL}" y1="${padT + plotH}" x2="${padL + plotW}" y2="${padT + plotH}" stroke="var(--fg)" />
+
+      <!-- Roofline curve -->
+      <polyline points="${xStart},${yStart} ${xRidge},${yPeak} ${xEnd},${yPeak}" fill="none" stroke="var(--link)" stroke-width="2.5" />
+
+      <!-- Ridge vertical guide -->
+      <line x1="${xRidge}" y1="${yPeak}" x2="${xRidge}" y2="${padT + plotH}" stroke="var(--muted)" stroke-dasharray="4,4" />
+      <circle cx="${xRidge}" cy="${yPeak}" r="4" fill="var(--link)" />
+      <text x="${xRidge + 6}" y="${yPeak - 8}" fill="var(--fg)" font-size="11">Ridge (${ridge.toFixed(1)})</text>
+
+      <!-- Workload operating point -->
+      <circle cx="${xDot}" cy="${yDot}" r="6" fill="${dotColor}" stroke="var(--bg)" stroke-width="1.5" />
+      <text x="${Math.min(xDot + 8, W - 130)}" y="${Math.max(yDot + 16, padT + 14)}" fill="${dotColor}" font-size="11" font-weight="bold">
+        Workload (${attainable.toFixed(1)} TOPS)
+      </text>
+
+      <!-- Axis labels -->
+      <text x="${padL + plotW / 2}" y="${H - 8}" text-anchor="middle" fill="var(--fg)" font-size="12">Arithmetic Intensity (OPs / Byte) [log]</text>
+      <text x="16" y="${padT + plotH / 2}" text-anchor="middle" fill="var(--fg)" font-size="12" transform="rotate(-90 16 ${padT + plotH / 2})">Performance (TOPS) [log]</text>
+    `;
+  }
+
+  renderRoofline();
+</script>
