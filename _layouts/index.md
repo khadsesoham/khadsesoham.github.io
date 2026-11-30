@@ -136,4 +136,4 @@ My Cave
   * [AMBA APB / AXI4 UVM 1.2 & SVA Verification Suite](/projects/amba-apb-axi4-uvm-sva/)
   * [Automotive CAN 2.0B / RS-485 ECU Telemetry Node](/projects/can-rs485-ecu-telemetry/) *(STM32 · 4-Layer KiCad PCB)*
   * [Electro-Hydraulic PLC & Drive Control System](/projects/electro-hydraulic-plc-drive/) *(IEC 61131-3 ST/LD · Modbus TCP/IP)*
-  * Autonomous Sensor-Fusion & HIL Control Platform *(C++ · ROS2 · EKF)*
+  * [Autonomous Sensor-Fusion & HIL Control Platform](/projects/autonomous-sensor-fusion-hil/) *(C++ · ROS2 · EKF)*
