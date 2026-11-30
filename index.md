@@ -13,9 +13,18 @@ My Cave
   * [webgpu inference lab](/lab/)
   * [ai silicon roofline calculator](/tools/roofline/)
   * [linkedin](https://linkedin.com/in/soham-khadse-)
+    
 * Blogs by category
   * Custom AI Silicon & VLSI
     * 2026-11-30 [reconfigurable spatial tensor dataflow engine](/2026/11/30/spatial-tensor-dataflow/)
+    * 2026-11-28 [vericoder: enhancing llm-based rtl code generation through functional correctness validation]({% post_url 2026-11-28-vericoder-functional-rtl-generation %})
+  * LMs - Data, Model, Training, and Inference
+    * 2026-11-29 [flashattention: fast and memory-efficient exact attention with io-awareness]({% post_url 2026-11-29-flashattention-io-aware-exact-attention %})
+  * Speech - Audio ML
+    * 2026-11-30 [stable audio: fast timing-conditioned latent audio diffusion]({% post_url 2026-11-30-stable-audio-latent-diffusion %})
+  * Miscellaneous & Fun
+* [all categories](/categories/)
+  
 * Recent Posts
   {% for post in site.posts limit:5 %}
   * {{ post.date | date: "%Y-%m-%d" }} [{{ post.title }}]({{ post.url }})
