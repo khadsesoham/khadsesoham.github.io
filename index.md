@@ -9,7 +9,7 @@ My Lab Notes
 
 * info
   * [about me](/about/)
-  * [github](https://github.com/khadsesoham)
+  * [motivation](/motivation/)
   * [linkedin](https://linkedin.com/in/soham-khadse-)
 * Blogs by category
   * Custom AI Silicon & VLSI
