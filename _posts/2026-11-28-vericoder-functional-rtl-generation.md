@@ -1,6 +1,6 @@
 ---
 
-### Post #4 (LLM-Guided RTL Synthesis & Functional Verification): `_posts/2026-11-28-vericoder-functional-rtl-generation.md`
+### Post #4 (LLM-Guided RTL Synthesis & Functional Verification):
 
 ```markdown
 ---
