@@ -92,7 +92,6 @@ Currently finishing my **B.Tech in Instrumentation & Control Engineering** at **
 ## Academic Background & Leadership
 
 * **B.Tech in Instrumentation & Control Engineering** | VIT Pune | `2023–2027` (`8.6 / 10 CPI`)
-* **BS in Electronic Systems** | IIT Madras
 * **Visiting Exchange Student** | UC Berkeley EECS | `Spring 2027`
 * **Leadership:** Technical Lead at **Instrumentation & Robotics Club, VIT Pune** (`2023–2024`, mentored `120+` students in STM32/ESP32 embedded C and KiCad PCB layout) and Secretary (Refreshment & Resource Domain) at **Student Council, VIT Pune** (`2024–2025`).
 
