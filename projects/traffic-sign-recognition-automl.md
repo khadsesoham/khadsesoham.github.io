@@ -44,3 +44,10 @@ An end-to-end computer vision and Automated Machine Learning (AutoML) pipeline f
 ┌──────────────────────────────┐
 │ INT8 Quantized Inference     │  (ONNX / TensorRT runtime export)
 └──────────────────────────────┘
+
+
+
+Metric,Baseline CNN,AutoML-Selected Model (INT8)
+GTSRB Top-1 Test Accuracy,96.4%,99.1%
+Model Footprint,14.2 MB (FP32),2.1 MB (INT8)
+Inference Latency,6.8 ms,1.4 ms
