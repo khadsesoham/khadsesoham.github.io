@@ -1,8 +1,8 @@
 ---
 
-### Post #4 (LLM-Guided RTL Synthesis & Functional Verification):
+ (LLM-Guided RTL Synthesis & Functional Verification):
 
-```markdown
+markdown
 ---
 layout: default
 title: "vericoder: enhancing llm-based rtl code generation through functional correctness validation"
