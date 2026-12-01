@@ -200,12 +200,12 @@
     #vault-search:focus { border-color: var(--fg); }
     #vault-ext-result {
       display: none;
-      border-left: 2px solid var(--link);
-      padding: 8px 12px;
+      border-left: 3px solid var(--link);
+      padding: 10px 14px;
       margin-bottom: 14px;
-      background: rgba(127, 127, 127, 0.08);
+      background: var(--code-bg);
       font-size: 13px;
-      line-height: 1.5;
+      line-height: 1.55;
     }
     .vault-card {
       border: 1px dashed var(--border);
@@ -277,7 +277,7 @@
       <input
         id="vault-search"
         type="text"
-        placeholder="Filter projects, press Enter for lookup, or Shift+Tab to listen via mic..."
+        placeholder="Ask any technical question, filter projects, or press Shift+Tab for mic..."
         autocomplete="off"
       />
       <div id="vault-ext-result"></div>
@@ -444,7 +444,7 @@
       });
     });
 
-    /* Hidden Ctrl+S Private Chamber + Shift+Tab Mic Logic */
+    /* Hidden Ctrl+S Private Chamber + Shift+Tab Mic + Instant Inline Answers */
     (function () {
       const VAULT_PROJECTS = [
         {
@@ -485,6 +485,50 @@
         }
       ];
 
+      /* Built-in Instant Interview Knowledge Base (Zero External Page Needed) */
+      const INTERVIEW_KB = [
+        {
+          keys: ["sva", "systemverilog assertion", "assertion", "concurrent", "immediate"],
+          title: "SystemVerilog Assertions (SVA) Verification",
+          ans: "<strong>Immediate Assertions</strong> evaluate procedurally like <code>if</code> checks in zero simulation time. <strong>Concurrent Assertions</strong> evaluate across clock edges using temporal sequences (<code>|-></code> overlapping implication, <code>|=></code> next-cycle non-overlapping implication) and properties (<code>assert property</code>, <code>cover property</code>). In my AXI4/APB suite, Python-generated register-map SVAs caught handshake violations 45% faster than waveform inspection."
+        },
+        {
+          keys: ["uvm", "universal verification", "sequencer", "driver", "monitor", "scoreboard", "phase"],
+          title: "UVM 1.2 Architecture & Phasing",
+          ans: "<strong>UVM 1.2 Hierarchy:</strong> <code>uvm_test</code> → <code>uvm_env</code> → <code>uvm_agent</code> (active: sequencer + driver + monitor; passive: monitor only) + <code>uvm_scoreboard</code> (TLM analysis FIFOs comparing predicted vs actual transactions). <strong>Key Phases:</strong> <code>build_phase</code> (top-down factory creation), <code>connect_phase</code> (bottom-up TLM binding), <code>run_phase</code> (time-consuming stimulus using <code>raise_objection</code>/<code>drop_objection</code>), and <code>report_phase</code>."
+        },
+        {
+          keys: ["axi", "axi4", "amba", "apb", "handshake", "4kb", "burst"],
+          title: "AMBA AXI4 vs APB4 Protocol Essentials",
+          ans: "<strong>AXI4</strong> uses 5 decoupled channels (AW, W, B for writes; AR, R for reads) with two-way <code>VALID/READY</code> handshakes (source must never wait on <code>READY</code> to assert <code>VALID</code> to prevent deadlock). Bursts cannot cross a <strong>4KB address boundary</strong>, and <code>WLAST</code> marks the final beat. <strong>APB4</strong> is non-pipelined, low-power (<code>PSEL</code> → <code>PENABLE</code> → <code>PREADY</code>) used for control/status registers."
+        },
+        {
+          keys: ["cdc", "clock domain", "metastability", "synchronizer", "fifo", "gray"],
+          title: "Clock Domain Crossing (CDC) & Metastability",
+          ans: "When crossing asynchronous clock domains, setup/hold violations cause <strong>metastability</strong>. Single-bit slow-to-fast control signals use a <strong>2-FF synchronizer</strong> (maximizing MTBF); multi-bit buses must never use raw 2-FFs due to skew—use an <strong>Asynchronous FIFO with Gray-coded pointers</strong> (only 1 bit toggles per increment) or a <code>REQ/ACK</code> handshake."
+        },
+        {
+          keys: ["sta", "static timing", "setup", "hold", "slack", "skew"],
+          title: "Static Timing Analysis (STA): Setup & Hold",
+          ans: "<strong>Setup Check:</strong> Data must arrive before the next capture clock edge (<code>T_clk + T_skew - T_cq - T_comb - T_setup >= 0</code>); fixed by pipelining, upsizing cells, or lowering frequency. <strong>Hold Check:</strong> Data must stay stable after the active clock edge (<code>T_cq + T_comb - T_skew - T_hold >= 0</code>); frequency-independent and fixed by inserting delay buffers."
+        },
+        {
+          keys: ["roofline", "arithmetic intensity", "memory bound", "compute bound", "ridge"],
+          title: "Roofline Model & Ridge Point",
+          ans: "Plots achievable performance (FLOP/s) vs <strong>Arithmetic Intensity (FLOPs/Byte)</strong>. Below the <strong>Ridge Point</strong> (<code>Peak FLOPs / Peak HBM Bandwidth</code>), kernels are <strong>Memory-Bandwidth Bound</strong>; above it, they are <strong>Compute Bound</strong>. Reconfigurable spatial dataflows (Weight/Output Stationary) raise effective arithmetic intensity by reusing weights/partial sums in local PE SRAM."
+        },
+        {
+          keys: ["can", "can 2.0", "rs485", "rs-485", "arbitration", "differential"],
+          title: "CAN 2.0B & RS-485 Industrial Buses",
+          ans: "<strong>CAN 2.0B</strong> uses non-destructive bitwise arbitration over differential <code>CAN_H/CAN_L</code> lines (dominant <code>0</code> beats recessive <code>1</code>, so lower 11/29-bit IDs win priority without losing cycles) with CRC-15 and hardware ACK. <strong>RS-485</strong> uses balanced differential signaling (TIA/EIA-485) for high common-mode noise rejection over long industrial runs."
+        },
+        {
+          keys: ["ekf", "kalman", "sensor fusion", "hil", "hardware in the loop"],
+          title: "Extended Kalman Filter (EKF) & HIL Testing",
+          ans: "<strong>EKF</strong> linearizes nonlinear system/measurement models at each step via Jacobian matrices (<code>F</code>, <code>H</code>), alternating high-rate IMU <strong>Predict</strong> steps with asynchronous LiDAR/odometry <strong>Update</strong> steps. <strong>HIL (Hardware-in-the-Loop)</strong> feeds deterministic real-time simulated plant sensor streams into physical ECU/controller hardware to validate fault handling before field deployment."
+        }
+      ];
+
       const vaultBackdrop = document.getElementById("secret-vault-backdrop");
       const vaultSearch = document.getElementById("vault-search");
       const vaultList = document.getElementById("vault-projects-list");
@@ -492,8 +536,16 @@
       const vaultClose = document.getElementById("vault-close-btn");
       const vaultTitle = document.getElementById("vault-title-text");
 
+      function cleanQuery(raw) {
+        return (raw || "")
+          .toLowerCase()
+          .replace(/[?!.,]/g, "")
+          .replace(/^(can you tell me about|tell me about|what is|what are|explain|define|how does|how do|describe)\s+/i, "")
+          .trim();
+      }
+
       function renderVaultProjects(filterText) {
-        const q = (filterText || "").trim().toLowerCase();
+        const q = cleanQuery(filterText);
         const matches = VAULT_PROJECTS.filter(p =>
           !q ||
           p.title.toLowerCase().includes(q) ||
@@ -502,7 +554,7 @@
         );
 
         if (matches.length === 0) {
-          vaultList.innerHTML = `<div class="vault-card-meta">No local project dossier matched "<strong>${q}</strong>". Press <strong>Enter</strong> to search external knowledge.</div>`;
+          vaultList.innerHTML = `<div class="vault-card-meta">Showing direct technical answer above for "<strong>${q}</strong>".</div>`;
           return;
         }
 
@@ -515,29 +567,43 @@
         `).join("");
       }
 
-      async function queryExternalKnowledge(query) {
-        const q = query.trim();
-        if (!q) return;
+      async function answerDirectly(rawQuery) {
+        const cleaned = cleanQuery(rawQuery);
+        if (!cleaned) return;
+
         vaultExt.style.display = "block";
-        vaultExt.innerHTML = `Searching external knowledge for <strong>${q}</strong>...`;
+
+        /* 1. Instant match against built-in Silicon / RTL / Embedded Interview KB */
+        const kbHit = INTERVIEW_KB.find(entry =>
+          entry.keys.some(k => cleaned.includes(k) || k.includes(cleaned))
+        );
+
+        if (kbHit) {
+          vaultExt.innerHTML = `<strong>[answer · ${kbHit.title}]</strong><br>${kbHit.ans}`;
+          return;
+        }
+
+        /* 2. CORS-Safe Wikipedia Search + Extract API (origin=*) — renders right here, no external page needed */
+        vaultExt.innerHTML = `Fetching concise answer for <strong>${cleaned}</strong>...`;
         try {
-          const wikiRes = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(q)}`);
-          if (wikiRes.ok) {
-            const data = await wikiRes.json();
-            if (data.extract) {
-              vaultExt.innerHTML = `<strong>[external · ${data.title}]</strong><br>${data.extract} <a href="${data.content_urls?.desktop?.page || '#'}" target="_blank" rel="noopener noreferrer">[source]</a>`;
+          const searchUrl = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(cleaned)}&format=json&origin=*&srlimit=1`;
+          const sRes = await fetch(searchUrl);
+          const sData = await sRes.json();
+          const topHit = sData?.query?.search?.[0];
+
+          if (topHit) {
+            const extractUrl = `https://en.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&exsentences=4&pageids=${topHit.pageid}&format=json&origin=*`;
+            const eRes = await fetch(extractUrl);
+            const eData = await eRes.json();
+            const page = eData?.query?.pages?.[topHit.pageid];
+            if (page && page.extract) {
+              vaultExt.innerHTML = `<strong>[answer · ${page.title}]</strong><br>${page.extract}`;
               return;
             }
           }
-          const ddgRes = await fetch(`https://api.duckduckgo.com/?q=${encodeURIComponent(q)}&format=json&no_html=1&skip_disambig=1`);
-          const ddg = await ddgRes.json();
-          if (ddg.AbstractText) {
-            vaultExt.innerHTML = `<strong>[external · ${ddg.Heading || q}]</strong><br>${ddg.AbstractText} <a href="${ddg.AbstractURL}" target="_blank" rel="noopener noreferrer">[source]</a>`;
-          } else {
-            vaultExt.innerHTML = `No instant summary found for "<strong>${q}</strong>". <a href="https://www.google.com/search?q=${encodeURIComponent(q)}" target="_blank" rel="noopener noreferrer">[open full web search]</a>`;
-          }
+          vaultExt.innerHTML = `<strong>[note]</strong> No exact encyclopedia entry for "<strong>${cleaned}</strong>". Try a core keyword like <code>SVA</code>, <code>UVM</code>, <code>AXI4</code>, <code>CDC</code>, <code>STA</code>, <code>Roofline</code>, or <code>CAN</code>.`;
         } catch (err) {
-          vaultExt.innerHTML = `External lookup blocked by network. <a href="https://www.google.com/search?q=${encodeURIComponent(q)}" target="_blank" rel="noopener noreferrer">[open web search]</a>`;
+          vaultExt.innerHTML = `<strong>[offline fallback]</strong> Network unavailable. Built-in topics ready offline: <code>SVA</code>, <code>UVM</code>, <code>AXI4</code>, <code>CDC</code>, <code>STA</code>, <code>Roofline</code>, <code>CAN</code>, <code>EKF</code>.`;
         }
       }
 
@@ -595,7 +661,7 @@
             vaultSearch.value = clean;
             renderVaultProjects(clean);
             if (hasFinal) {
-              queryExternalKnowledge(clean);
+              answerDirectly(clean);
             }
           }
         };
@@ -647,7 +713,7 @@
       vaultSearch.addEventListener("keydown", function (e) {
         if (e.key === "Enter") {
           e.preventDefault();
-          queryExternalKnowledge(this.value);
+          answerDirectly(this.value);
         }
       });
 
