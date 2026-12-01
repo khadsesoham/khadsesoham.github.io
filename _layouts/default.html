@@ -147,6 +147,77 @@
       line-height: 1.5;
     }
     #cmd-output ul { margin: 4px 0; padding-left: 1.2rem; }
+
+    /* Hidden Ctrl+S Vault (Zero visible triggers on page) */
+    #secret-vault-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      z-index: 99999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    #secret-vault-backdrop.open { display: flex; }
+    #secret-vault-box {
+      width: 100%;
+      max-width: 720px;
+      max-height: 84vh;
+      overflow-y: auto;
+      background: var(--bg);
+      color: var(--fg);
+      border: 1px solid var(--fg);
+      padding: 18px 20px;
+      font-family: inherit;
+      font-size: 13.5px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+    }
+    .vault-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px dashed var(--border);
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      font-weight: 700;
+    }
+    #vault-search {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 9px 11px;
+      margin-bottom: 12px;
+      background: var(--bg);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 13.5px;
+      outline: none;
+    }
+    #vault-search:focus { border-color: var(--fg); }
+    #vault-ext-result {
+      display: none;
+      border-left: 2px solid var(--link);
+      padding: 8px 12px;
+      margin-bottom: 14px;
+      background: rgba(127, 127, 127, 0.08);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .vault-card {
+      border: 1px dashed var(--border);
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+    .vault-card-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .vault-card-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
   </style>
   <script>
     (function() {
@@ -190,6 +261,24 @@
       <div id="cmd-output">
         <div>Type a command or click a shortcut above. Available: <code>patents</code>, <code>skills</code>, <code>projects</code>, <code>resume</code>, <code>experience</code>, <code>lab</code>, <code>roofline</code>, <code>contact</code>, <code>clear</code>.</div>
       </div>
+    </div>
+  </div>
+
+  <!-- Hidden Ctrl+S Private Chamber -->
+  <div id="secret-vault-backdrop" role="dialog" aria-modal="true" aria-label="Private Engineering Chamber">
+    <div id="secret-vault-box">
+      <div class="vault-header">
+        <span>[chamber://soham-private-vault · ctrl+s]</span>
+        <button class="theme-btn" id="vault-close-btn" type="button">[esc]</button>
+      </div>
+      <input
+        id="vault-search"
+        type="text"
+        placeholder="Filter private project dossiers, or press Enter for external knowledge lookup..."
+        autocomplete="off"
+      />
+      <div id="vault-ext-result"></div>
+      <div id="vault-projects-list"></div>
     </div>
   </div>
 
@@ -289,22 +378,10 @@
         document.body.removeChild(a);
         return 'Downloading <strong>Soham_Khadse_Resume.pdf</strong>... (<a href="/resume.pdf" target="_blank" rel="noopener noreferrer">open in new tab</a>)';
       },
-      lab: function() {
-        window.location.href = '/lab/';
-        return 'Navigating to /lab/...';
-      },
-      roofline: function() {
-        window.location.href = '/tools/roofline/';
-        return 'Navigating to /tools/roofline/...';
-      },
-      about: function() {
-        window.location.href = '/about/';
-        return 'Navigating to /about/...';
-      },
-      home: function() {
-        window.location.href = '/';
-        return 'Navigating to /...';
-      }
+      lab: function() { window.location.href = '/lab/'; return 'Navigating to /lab/...'; },
+      roofline: function() { window.location.href = '/tools/roofline/'; return 'Navigating to /tools/roofline/...'; },
+      about: function() { window.location.href = '/about/'; return 'Navigating to /about/...'; },
+      home: function() { window.location.href = '/'; return 'Navigating to /...'; }
     };
 
     function openPalette() {
@@ -315,7 +392,6 @@
     function closePalette() {
       backdrop.classList.remove('open');
     }
-
     function runCommand(raw) {
       var cmd = raw.trim().toLowerCase();
       if (!cmd) return;
@@ -327,7 +403,6 @@
         cmdOutput.innerHTML = '<div style="color:var(--muted); margin-bottom:6px;">$ ' + cmd + '</div>' + commands[cmd]();
         return;
       }
-      // Fuzzy keyword match
       var keys = Object.keys(commands);
       var match = keys.find(function(k) { return k.indexOf(cmd) !== -1 || cmd.indexOf(k) !== -1; });
       if (match) {
@@ -365,7 +440,141 @@
         cmdInput.focus();
       });
     });
+
+    /* Hidden Ctrl+S Private Chamber Logic */
+    (function () {
+      const VAULT_PROJECTS = [
+        {
+          title: "Reconfigurable Spatial Tensor Dataflow Engine (Filed Patent)",
+          meta: "Patent App No. IN202621131302 · SystemVerilog RTL · SVA · Spatial NoC",
+          details: "Runtime-reconfigurable 2D Processing Element (PE) fabric switching between Weight-Stationary and Output-Stationary schedules to cut off-chip HBM/DRAM energy per op. Verified with formal SystemVerilog Assertions.",
+          link: "/2026/11/30/spatial-tensor-dataflow.html"
+        },
+        {
+          title: "AMBA APB / AXI4 UVM 1.2 & SVA Verification Suite",
+          meta: "SystemVerilog · UVM 1.2 · Python SVA Auto-Gen · 98.4% Coverage",
+          details: "Constrained-random UVM environment with multi-burst AXI4 scoreboard, 4KB boundary checks, and Python-generated register-map SVA assertions reducing debug turnaround by 45%.",
+          link: "/projects/amba-apb-axi4-uvm-sva/"
+        },
+        {
+          title: "Automotive CAN 2.0B / RS-485 ECU Telemetry Node",
+          meta: "STM32 · 4-Layer KiCad PCB · FreeRTOS · ISO 11898 CAN",
+          details: "4-layer impedance-controlled KiCad PCB with isolated CAN 2.0B and RS-485 transceivers, deterministic DMA ring buffers, and real-time ECU telemetry framing.",
+          link: "/projects/can-rs485-ecu-telemetry/"
+        },
+        {
+          title: "Electro-Hydraulic PLC & Drive Control System",
+          meta: "IEC 61131-3 ST/LD · Modbus TCP/IP · Closed-Loop PID",
+          details: "Industrial closed-loop pressure/position control using IEC 61131-3 Structured Text & Ladder Logic with Modbus TCP/IP fault diagnostics and hardware safety interlocks.",
+          link: "/projects/electro-hydraulic-plc-drive/"
+        },
+        {
+          title: "Autonomous Sensor-Fusion & HIL Control Platform",
+          meta: "C++ · ROS2 · Extended Kalman Filter (EKF) · Hardware-in-the-Loop",
+          details: "Multi-rate IMU/LiDAR/odometry EKF state estimator validated on deterministic Hardware-in-the-Loop (HIL) test rigs for autonomous navigation.",
+          link: "/projects/autonomous-sensor-fusion-hil/"
+        },
+        {
+          title: "AI Silicon Roofline Calculator & WebGPU LLM Inference Lab",
+          meta: "WebGPU · WGSL · Compute vs Memory-Bandwidth Ridge Point",
+          details: "Client-side architectural modeling tools: interactive log-log Roofline analyzer for AI accelerators and zero-server WebGPU quantized LLM execution.",
+          link: "/tools/roofline/"
+        }
+      ];
+
+      const vaultBackdrop = document.getElementById("secret-vault-backdrop");
+      const vaultSearch = document.getElementById("vault-search");
+      const vaultList = document.getElementById("vault-projects-list");
+      const vaultExt = document.getElementById("vault-ext-result");
+      const vaultClose = document.getElementById("vault-close-btn");
+
+      function renderVaultProjects(filterText) {
+        const q = (filterText || "").trim().toLowerCase();
+        const matches = VAULT_PROJECTS.filter(p =>
+          !q ||
+          p.title.toLowerCase().includes(q) ||
+          p.meta.toLowerCase().includes(q) ||
+          p.details.toLowerCase().includes(q)
+        );
+
+        if (matches.length === 0) {
+          vaultList.innerHTML = `<div class="vault-card-meta">No local project dossier matched "<strong>${q}</strong>". Press <strong>Enter</strong> to search external knowledge.</div>`;
+          return;
+        }
+
+        vaultList.innerHTML = matches.map(p => `
+          <div class="vault-card">
+            <div class="vault-card-title"><a href="${p.link}">${p.title}</a></div>
+            <div class="vault-card-meta">${p.meta}</div>
+            <div>${p.details}</div>
+          </div>
+        `).join("");
+      }
+
+      async function queryExternalKnowledge(query) {
+        const q = query.trim();
+        if (!q) return;
+        vaultExt.style.display = "block";
+        vaultExt.innerHTML = `Searching external knowledge for <strong>${q}</strong>...`;
+        try {
+          const wikiRes = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(q)}`);
+          if (wikiRes.ok) {
+            const data = await wikiRes.json();
+            if (data.extract) {
+              vaultExt.innerHTML = `<strong>[external · ${data.title}]</strong><br>${data.extract} <a href="${data.content_urls?.desktop?.page || '#'}" target="_blank" rel="noopener noreferrer">[source]</a>`;
+              return;
+            }
+          }
+          const ddgRes = await fetch(`https://api.duckduckgo.com/?q=${encodeURIComponent(q)}&format=json&no_html=1&skip_disambig=1`);
+          const ddg = await ddgRes.json();
+          if (ddg.AbstractText) {
+            vaultExt.innerHTML = `<strong>[external · ${ddg.Heading || q}]</strong><br>${ddg.AbstractText} <a href="${ddg.AbstractURL}" target="_blank" rel="noopener noreferrer">[source]</a>`;
+          } else {
+            vaultExt.innerHTML = `No instant summary found for "<strong>${q}</strong>". <a href="https://www.google.com/search?q=${encodeURIComponent(q)}" target="_blank" rel="noopener noreferrer">[open full web search]</a>`;
+          }
+        } catch (err) {
+          vaultExt.innerHTML = `External lookup blocked by network. <a href="https://www.google.com/search?q=${encodeURIComponent(q)}" target="_blank" rel="noopener noreferrer">[open web search]</a>`;
+        }
+      }
+
+      function toggleVault(forceState) {
+        const shouldOpen = typeof forceState === "boolean" ? forceState : !vaultBackdrop.classList.contains("open");
+        vaultBackdrop.classList.toggle("open", shouldOpen);
+        if (shouldOpen) {
+          vaultExt.style.display = "none";
+          vaultSearch.value = "";
+          renderVaultProjects("");
+          setTimeout(() => vaultSearch.focus(), 30);
+        }
+      }
+
+      document.addEventListener("keydown", function (e) {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+          e.preventDefault();
+          toggleVault();
+        } else if (e.key === "Escape" && vaultBackdrop.classList.contains("open")) {
+          toggleVault(false);
+        }
+      });
+
+      vaultSearch.addEventListener("input", function () {
+        renderVaultProjects(this.value);
+      });
+
+      vaultSearch.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          queryExternalKnowledge(this.value);
+        }
+      });
+
+      vaultClose.addEventListener("click", () => toggleVault(false));
+      vaultBackdrop.addEventListener("click", (e) => {
+        if (e.target === vaultBackdrop) toggleVault(false);
+      });
+    })();
   </script>
+
   <script src="https://cdnjs.cloudflare.com/ajax/libs/wavedrom/3.5.0/skins/default.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/wavedrom/3.5.0/wavedrom.min.js"></script>
   <script>
