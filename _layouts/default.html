@@ -153,25 +153,25 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.78);
+      background: rgba(0, 0, 0, 0.8);
       z-index: 99999;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 14px;
     }
     #secret-vault-backdrop.open { display: flex; }
     #secret-vault-box {
       width: 100%;
-      max-width: 720px;
-      max-height: 84vh;
+      max-width: 760px;
+      max-height: 88vh;
       overflow-y: auto;
       background: var(--bg);
       color: var(--fg);
       border: 1px solid var(--fg);
-      padding: 18px 20px;
+      padding: 16px 18px;
       font-family: inherit;
       font-size: 13.5px;
-      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.5);
     }
     .vault-header {
       display: flex;
@@ -179,17 +179,53 @@
       align-items: center;
       border-bottom: 1px dashed var(--border);
       padding-bottom: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       font-weight: 700;
     }
-    .vault-mic-active {
-      color: #2ea043;
+    .vault-mic-active { color: #2ea043; }
+    .vault-row-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      text-transform: uppercase;
     }
+    .vault-pill-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .vault-pill {
+      background: var(--code-bg);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .vault-pill:hover { border-color: var(--fg); }
+    .vault-pill.active {
+      background: var(--fg);
+      color: var(--bg);
+      border-color: var(--fg);
+      font-weight: 700;
+    }
+    .vault-q-pill {
+      background: var(--bg);
+      color: var(--link);
+      border: 1px dashed var(--border);
+      padding: 3px 8px;
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .vault-q-pill:hover { border-color: var(--link); }
     #vault-search {
       width: 100%;
       box-sizing: border-box;
       padding: 9px 11px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       background: var(--bg);
       color: var(--fg);
       border: 1px solid var(--border);
@@ -202,25 +238,18 @@
       display: none;
       border-left: 3px solid var(--link);
       padding: 10px 14px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       background: var(--code-bg);
       font-size: 13px;
       line-height: 1.55;
     }
     .vault-card {
       border: 1px dashed var(--border);
-      padding: 10px 12px;
-      margin-bottom: 10px;
+      padding: 9px 12px;
+      margin-bottom: 8px;
     }
-    .vault-card-title {
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-    .vault-card-meta {
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
+    .vault-card-title { font-weight: 700; margin-bottom: 3px; }
+    .vault-card-meta { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
   </style>
   <script>
     (function() {
@@ -267,17 +296,24 @@
     </div>
   </div>
 
-  <!-- Hidden Ctrl+S Private Chamber -->
+  <!-- Hidden Ctrl+S Interview & Private Engineering Chamber -->
   <div id="secret-vault-backdrop" role="dialog" aria-modal="true" aria-label="Private Engineering Chamber">
     <div id="secret-vault-box">
       <div class="vault-header">
-        <span id="vault-title-text">[chamber://soham-private-vault · ctrl+s · shift+tab mic]</span>
+        <span id="vault-title-text">[chamber://interview-copilot · ctrl+s · shift+tab mic]</span>
         <button class="theme-btn" id="vault-close-btn" type="button">[esc]</button>
       </div>
+
+      <div class="vault-row-label">1. Select Target Company (Tailors Pitch & HR Answers):</div>
+      <div class="vault-pill-bar" id="vault-company-bar"></div>
+
+      <div class="vault-row-label">2. Instant HR & Technical Triggers (Or Speak via Shift+Tab Mic):</div>
+      <div class="vault-pill-bar" id="vault-quick-questions"></div>
+
       <input
         id="vault-search"
         type="text"
-        placeholder="Ask any technical question, filter projects, or press Shift+Tab for mic..."
+        placeholder="Speak (Shift+Tab) or type any HR / Technical question and press Enter..."
         autocomplete="off"
       />
       <div id="vault-ext-result"></div>
@@ -444,8 +480,58 @@
       });
     });
 
-    /* Hidden Ctrl+S Private Chamber + Shift+Tab Mic + Instant Inline Answers */
+    /* Hidden Ctrl+S Company Interview Co-Pilot + Shift+Tab Mic */
     (function () {
+      const COMPANIES = {
+        "All": {
+          focus: "Silicon RTL/UVM Verification, Spatial AI Accelerators & Deterministic Embedded Control",
+          why: "Your engineering culture rewards first-principles hardware ownership—from pre-silicon UVM/SVA verification to real-time deterministic systems.",
+          topQs: ["Tell me about yourself", "Why this company?", "Biggest technical challenge", "SVA verification", "UVM phasing", "AXI4 vs APB4", "CDC metastability"]
+        },
+        "NVIDIA": {
+          focus: "GPU/AI Tensor Dataflow, High-Throughput Interconnects, UVM/SVA Coverage & CUDA/WebGPU Compute",
+          why: "NVIDIA defines the compute-to-bandwidth frontier. My filed patent on a Reconfigurable Spatial Tensor Dataflow Accelerator (reducing HBM energy per op) and my interactive Roofline & WebGPU Inference Lab align directly with NVIDIA's silicon architecture and verification rigor.",
+          topQs: ["Tell me about yourself", "Why NVIDIA?", "Roofline ridge point", "SVA verification", "AXI4 vs APB4", "Biggest technical challenge"]
+        },
+        "Qualcomm": {
+          focus: "Low-Power Mobile/Edge AI SoCs, AMBA AXI4/AHB Interconnects, DFT & UVM Verification",
+          why: "Qualcomm's leadership in ultra-low-power heterogeneous SoCs directly matches my work on runtime-reconfigurable dataflows to minimize DRAM energy, 98.4% coverage AMBA AXI4/APB4 UVM verification, and STM32/RTOS edge telemetry.",
+          topQs: ["Tell me about yourself", "Why Qualcomm?", "AXI4 vs APB4", "CDC metastability", "STA setup and hold", "Biggest technical challenge"]
+        },
+        "NXP": {
+          focus: "Automotive & Industrial Microcontrollers, CAN 2.0B / RS-485, Functional Safety & Pre-Silicon DV",
+          why: "NXP bridges automotive silicon and deterministic real-time control. I built a 4-layer KiCad STM32 CAN 2.0B/RS-485 ECU telemetry node with zero-loss DMA framing alongside pre-silicon AMBA UVM/SVA verification.",
+          topQs: ["Tell me about yourself", "Why NXP?", "CAN 2.0B and RS-485", "AXI4 vs APB4", "CDC metastability", "Biggest technical challenge"]
+        },
+        "AMD": {
+          focus: "Chiplet & Data-Center Compute Architecture, High-Speed Coherent Fabrics, UVM & Emulation",
+          why: "AMD's chiplet and heterogeneous compute roadmap relies on airtight interconnect verification and memory-wall optimization—areas where I've achieved 98.4% AXI4 UVM coverage and patented a spatial tensor dataflow engine.",
+          topQs: ["Tell me about yourself", "Why AMD?", "Roofline ridge point", "UVM phasing", "STA setup and hold", "Biggest technical challenge"]
+        },
+        "Ampere": {
+          focus: "Cloud-Native & AI Compute SoCs, Pune Emulation Verification (AXI4/CHI), Bare-Metal C++",
+          why: "Ampere's Pune emulation and verification team pushes multi-core cloud and AI compute SoCs to production. Being based in Pune with hands-on AMBA AXI4 UVM/SVA verification, bare-metal C++, and spatial AI accelerator design makes me an immediate fit.",
+          topQs: ["Tell me about yourself", "Why Ampere?", "AXI4 vs APB4", "UVM phasing", "SVA verification", "Biggest technical challenge"]
+        },
+        "Meta": {
+          focus: "Infra Silicon Enablement (MTIA), Physical/RTL Design Flows, AI Inference Bottlenecks",
+          why: "Meta's custom MTIA inference silicon solves exact memory-bandwidth and utilization bottlenecks. My filed patent on a reconfigurable spatial tensor dataflow engine and interactive Roofline analyzer focus squarely on maximizing inference efficiency.",
+          topQs: ["Tell me about yourself", "Why Meta?", "Roofline ridge point", "STA setup and hold", "CDC metastability", "Biggest technical challenge"]
+        },
+        "Infineon": {
+          focus: "Verilog/SystemVerilog VLSI Design, Automotive/Power SoCs, Embedded Control & HIL",
+          why: "Infineon combines robust VLSI design with automotive and industrial power control. My background spans Verilog/SystemVerilog UVM verification, IEC 61131-3 closed-loop drive control, and 4-layer automotive CAN ECU hardware.",
+          topQs: ["Tell me about yourself", "Why Infineon?", "CAN 2.0B and RS-485", "STA setup and hold", "CDC metastability", "Biggest technical challenge"]
+        },
+        "Siemens": {
+          focus: "EDA Verification Flows (Questa/Veloce), Industrial Automation (PLC/Modbus), Deterministic C++",
+          why: "Siemens sits at the intersection of semiconductor EDA verification and industrial automation—both core to my experience in SystemVerilog/UVM verification and IEC 61131-3 PLC / Modbus TCP/IP drive systems.",
+          topQs: ["Tell me about yourself", "Why Siemens?", "UVM phasing", "CAN 2.0B and RS-485", "EKF and HIL testing", "Biggest technical challenge"]
+        }
+      };
+
+      let selectedCompany = "All";
+
       const VAULT_PROJECTS = [
         {
           title: "Reconfigurable Spatial Tensor Dataflow Engine (Filed Patent)",
@@ -485,47 +571,86 @@
         }
       ];
 
-      /* Built-in Instant Interview Knowledge Base (Zero External Page Needed) */
+      /* Built-in HR STAR + Silicon Technical Knowledge Base */
       const INTERVIEW_KB = [
         {
+          keys: ["tell me about yourself", "introduce yourself", "walk me through your resume", "background"],
+          title: "HR · Tell Me About Yourself (60-Sec Pitch)",
+          ans: () => {
+            const c = COMPANIES[selectedCompany];
+            const targetLine = selectedCompany === "All"
+              ? `I’m targeting <strong>${c.focus}</strong> roles where I can contribute from day one.`
+              : `That’s why I’m excited about <strong>${selectedCompany}</strong>—specifically contributing to <strong>${c.focus}</strong>.`;
+            return `“I’m Soham Khadse, a final-year B.Tech student at VIT Pune (8.6 CPI), pursuing a concurrent BS in Electronic Systems at IIT Madras, and an incoming Spring 2027 Visiting Exchange Student at UC Berkeley EECS. My work focuses on <strong>pre-silicon RTL/UVM verification and AI hardware architecture</strong>. As a Samsung–IISc Research Fellow, I built a UVM 1.2 + SVA verification suite for AMBA AXI4/APB4 hitting <strong>98.4% coverage</strong>, and I recently filed a patent (<code>IN202621131302</code>) for a runtime-reconfigurable spatial tensor dataflow accelerator. Previously at ISRO (BSERC), I cut Hardware-in-the-Loop telemetry latency by <strong>38%</strong>. ${targetLine}”`;
+          }
+        },
+        {
+          keys: ["why", "why should we hire", "why do you want to join", "what excites you"],
+          title: () => `HR · Why ${selectedCompany === "All" ? "This Role / Company" : selectedCompany}?`,
+          ans: () => {
+            const c = COMPANIES[selectedCompany];
+            return `“${c.why} Beyond coursework, I’ve proved I can take complex architectures from specification to verified execution—whether automating register-map SVA generation to cut debug time by 45%, filing two patents, or shipping deterministic C++/STM32 systems.”`;
+          }
+        },
+        {
+          keys: ["challenge", "difficult", "hardest", "bug", "failure", "mistake", "problem you solved"],
+          title: "HR STAR · Biggest Technical Challenge & Debug Win",
+          ans: () => `<strong>Situation:</strong> During AMBA AXI4/APB4 subsystem verification, corner-case back-to-back burst transfers caused intermittent data mismatches and stalled handshakes.<br><strong>Task:</strong> Reach >98% functional coverage and eliminate manual waveform triage.<br><strong>Action:</strong> Built a Python generator that parsed CSR/register specs into concurrent SystemVerilog Assertions (checking 4KB burst boundaries and <code>VALID/READY</code> stability) paired with a self-checking UVM scoreboard.<br><strong>Result:</strong> Isolated the burst-boundary bug immediately, hit <strong>98.4% coverage</strong>, and reduced verification debug turnaround by <strong>45%</strong>.`
+        },
+        {
+          keys: ["strength", "superpower", "what sets you apart", "differentiator"],
+          title: "HR · Core Strengths",
+          ans: () => `“Three things: <strong>(1) Full-Stack Hardware Fluency</strong>—I bridge RTL/UVM pre-silicon verification with bare-metal C++/STM32 bring-up and Roofline workload modeling. <strong>(2) Automation Mindset</strong>—I script away repetitive verification bottlenecks (like Python SVA generation). <strong>(3) Execution Velocity</strong>—validated through a Samsung–IISc fellowship, an ISRO HIL internship, and two filed/granted patents while maintaining an 8.6 CPI.”`
+        },
+        {
+          keys: ["weakness", "area of improvement", "improve"],
+          title: "HR · Greatest Weakness (Growth-Framed)",
+          ans: () => `“Earlier in my projects, I tended to over-architect custom infrastructure from scratch—like writing exhaustive custom checkers before checking existing VIP or standard methodologies. Through my Samsung–IISc VLSI training and ISRO internship, I learned to strictly time-box architecture exploration, leverage standard UVM/vendor VIP first, and focus custom effort on high-risk corner cases.”`
+        },
+        {
+          keys: ["5 years", "five years", "future", "career goal", "long term"],
+          title: "HR · 5-Year Career Vision",
+          ans: () => `“In the near term, I want to grow into a strong Silicon / Verification Engineer owning critical subsystem blocks from architecture through tapeout. Following my upcoming Spring 2027 UC Berkeley EECS exchange and graduate research, my 5-year goal is to lead next-generation AI compute and interconnect architecture—bridging workload-level Roofline efficiency with silicon implementation.”`
+        },
+        {
           keys: ["sva", "systemverilog assertion", "assertion", "concurrent", "immediate"],
-          title: "SystemVerilog Assertions (SVA) Verification",
-          ans: "<strong>Immediate Assertions</strong> evaluate procedurally like <code>if</code> checks in zero simulation time. <strong>Concurrent Assertions</strong> evaluate across clock edges using temporal sequences (<code>|-></code> overlapping implication, <code>|=></code> next-cycle non-overlapping implication) and properties (<code>assert property</code>, <code>cover property</code>). In my AXI4/APB suite, Python-generated register-map SVAs caught handshake violations 45% faster than waveform inspection."
+          title: "Tech · SystemVerilog Assertions (SVA) Verification",
+          ans: () => "<strong>Immediate Assertions</strong> evaluate procedurally like <code>if</code> checks in zero simulation time. <strong>Concurrent Assertions</strong> evaluate across clock edges using temporal sequences (<code>|-></code> overlapping implication, <code>|=></code> next-cycle non-overlapping implication) and properties (<code>assert property</code>, <code>cover property</code>). In my AXI4/APB suite, Python-generated register-map SVAs caught handshake violations 45% faster than waveform inspection."
         },
         {
           keys: ["uvm", "universal verification", "sequencer", "driver", "monitor", "scoreboard", "phase"],
-          title: "UVM 1.2 Architecture & Phasing",
-          ans: "<strong>UVM 1.2 Hierarchy:</strong> <code>uvm_test</code> → <code>uvm_env</code> → <code>uvm_agent</code> (active: sequencer + driver + monitor; passive: monitor only) + <code>uvm_scoreboard</code> (TLM analysis FIFOs comparing predicted vs actual transactions). <strong>Key Phases:</strong> <code>build_phase</code> (top-down factory creation), <code>connect_phase</code> (bottom-up TLM binding), <code>run_phase</code> (time-consuming stimulus using <code>raise_objection</code>/<code>drop_objection</code>), and <code>report_phase</code>."
+          title: "Tech · UVM 1.2 Architecture & Phasing",
+          ans: () => "<strong>UVM 1.2 Hierarchy:</strong> <code>uvm_test</code> → <code>uvm_env</code> → <code>uvm_agent</code> (active: sequencer + driver + monitor; passive: monitor only) + <code>uvm_scoreboard</code> (TLM analysis FIFOs comparing predicted vs actual transactions). <strong>Key Phases:</strong> <code>build_phase</code> (top-down factory creation), <code>connect_phase</code> (bottom-up TLM binding), <code>run_phase</code> (time-consuming stimulus using <code>raise_objection</code>/<code>drop_objection</code>), and <code>report_phase</code>."
         },
         {
           keys: ["axi", "axi4", "amba", "apb", "handshake", "4kb", "burst"],
-          title: "AMBA AXI4 vs APB4 Protocol Essentials",
-          ans: "<strong>AXI4</strong> uses 5 decoupled channels (AW, W, B for writes; AR, R for reads) with two-way <code>VALID/READY</code> handshakes (source must never wait on <code>READY</code> to assert <code>VALID</code> to prevent deadlock). Bursts cannot cross a <strong>4KB address boundary</strong>, and <code>WLAST</code> marks the final beat. <strong>APB4</strong> is non-pipelined, low-power (<code>PSEL</code> → <code>PENABLE</code> → <code>PREADY</code>) used for control/status registers."
+          title: "Tech · AMBA AXI4 vs APB4 Protocol Essentials",
+          ans: () => "<strong>AXI4</strong> uses 5 decoupled channels (AW, W, B for writes; AR, R for reads) with two-way <code>VALID/READY</code> handshakes (source must never wait on <code>READY</code> to assert <code>VALID</code> to prevent deadlock). Bursts cannot cross a <strong>4KB address boundary</strong>, and <code>WLAST</code> marks the final beat. <strong>APB4</strong> is non-pipelined, low-power (<code>PSEL</code> → <code>PENABLE</code> → <code>PREADY</code>) used for control/status registers."
         },
         {
           keys: ["cdc", "clock domain", "metastability", "synchronizer", "fifo", "gray"],
-          title: "Clock Domain Crossing (CDC) & Metastability",
-          ans: "When crossing asynchronous clock domains, setup/hold violations cause <strong>metastability</strong>. Single-bit slow-to-fast control signals use a <strong>2-FF synchronizer</strong> (maximizing MTBF); multi-bit buses must never use raw 2-FFs due to skew—use an <strong>Asynchronous FIFO with Gray-coded pointers</strong> (only 1 bit toggles per increment) or a <code>REQ/ACK</code> handshake."
+          title: "Tech · Clock Domain Crossing (CDC) & Metastability",
+          ans: () => "When crossing asynchronous clock domains, setup/hold violations cause <strong>metastability</strong>. Single-bit slow-to-fast control signals use a <strong>2-FF synchronizer</strong> (maximizing MTBF); multi-bit buses must never use raw 2-FFs due to skew—use an <strong>Asynchronous FIFO with Gray-coded pointers</strong> (only 1 bit toggles per increment) or a <code>REQ/ACK</code> handshake."
         },
         {
           keys: ["sta", "static timing", "setup", "hold", "slack", "skew"],
-          title: "Static Timing Analysis (STA): Setup & Hold",
-          ans: "<strong>Setup Check:</strong> Data must arrive before the next capture clock edge (<code>T_clk + T_skew - T_cq - T_comb - T_setup >= 0</code>); fixed by pipelining, upsizing cells, or lowering frequency. <strong>Hold Check:</strong> Data must stay stable after the active clock edge (<code>T_cq + T_comb - T_skew - T_hold >= 0</code>); frequency-independent and fixed by inserting delay buffers."
+          title: "Tech · Static Timing Analysis (STA): Setup & Hold",
+          ans: () => "<strong>Setup Check:</strong> Data must arrive before the next capture clock edge (<code>T_clk + T_skew - T_cq - T_comb - T_setup >= 0</code>); fixed by pipelining, upsizing cells, or lowering frequency. <strong>Hold Check:</strong> Data must stay stable after the active clock edge (<code>T_cq + T_comb - T_skew - T_hold >= 0</code>); frequency-independent and fixed by inserting delay buffers."
         },
         {
           keys: ["roofline", "arithmetic intensity", "memory bound", "compute bound", "ridge"],
-          title: "Roofline Model & Ridge Point",
-          ans: "Plots achievable performance (FLOP/s) vs <strong>Arithmetic Intensity (FLOPs/Byte)</strong>. Below the <strong>Ridge Point</strong> (<code>Peak FLOPs / Peak HBM Bandwidth</code>), kernels are <strong>Memory-Bandwidth Bound</strong>; above it, they are <strong>Compute Bound</strong>. Reconfigurable spatial dataflows (Weight/Output Stationary) raise effective arithmetic intensity by reusing weights/partial sums in local PE SRAM."
+          title: "Tech · Roofline Model & Ridge Point",
+          ans: () => "Plots achievable performance (FLOP/s) vs <strong>Arithmetic Intensity (FLOPs/Byte)</strong>. Below the <strong>Ridge Point</strong> (<code>Peak FLOPs / Peak HBM Bandwidth</code>), kernels are <strong>Memory-Bandwidth Bound</strong>; above it, they are <strong>Compute Bound</strong>. Reconfigurable spatial dataflows (Weight/Output Stationary) raise effective arithmetic intensity by reusing weights/partial sums in local PE SRAM."
         },
         {
           keys: ["can", "can 2.0", "rs485", "rs-485", "arbitration", "differential"],
-          title: "CAN 2.0B & RS-485 Industrial Buses",
-          ans: "<strong>CAN 2.0B</strong> uses non-destructive bitwise arbitration over differential <code>CAN_H/CAN_L</code> lines (dominant <code>0</code> beats recessive <code>1</code>, so lower 11/29-bit IDs win priority without losing cycles) with CRC-15 and hardware ACK. <strong>RS-485</strong> uses balanced differential signaling (TIA/EIA-485) for high common-mode noise rejection over long industrial runs."
+          title: "Tech · CAN 2.0B & RS-485 Industrial Buses",
+          ans: () => "<strong>CAN 2.0B</strong> uses non-destructive bitwise arbitration over differential <code>CAN_H/CAN_L</code> lines (dominant <code>0</code> beats recessive <code>1</code>, so lower 11/29-bit IDs win priority without losing cycles) with CRC-15 and hardware ACK. <strong>RS-485</strong> uses balanced differential signaling (TIA/EIA-485) for high common-mode noise rejection over long industrial runs."
         },
         {
           keys: ["ekf", "kalman", "sensor fusion", "hil", "hardware in the loop"],
-          title: "Extended Kalman Filter (EKF) & HIL Testing",
-          ans: "<strong>EKF</strong> linearizes nonlinear system/measurement models at each step via Jacobian matrices (<code>F</code>, <code>H</code>), alternating high-rate IMU <strong>Predict</strong> steps with asynchronous LiDAR/odometry <strong>Update</strong> steps. <strong>HIL (Hardware-in-the-Loop)</strong> feeds deterministic real-time simulated plant sensor streams into physical ECU/controller hardware to validate fault handling before field deployment."
+          title: "Tech · Extended Kalman Filter (EKF) & HIL Testing",
+          ans: () => "<strong>EKF</strong> linearizes nonlinear system/measurement models at each step via Jacobian matrices (<code>F</code>, <code>H</code>), alternating high-rate IMU <strong>Predict</strong> steps with asynchronous LiDAR/odometry <strong>Update</strong> steps. <strong>HIL (Hardware-in-the-Loop)</strong> feeds deterministic real-time simulated plant sensor streams into physical ECU/controller hardware to validate fault handling before field deployment."
         }
       ];
 
@@ -535,12 +660,43 @@
       const vaultExt = document.getElementById("vault-ext-result");
       const vaultClose = document.getElementById("vault-close-btn");
       const vaultTitle = document.getElementById("vault-title-text");
+      const companyBar = document.getElementById("vault-company-bar");
+      const quickQBar = document.getElementById("vault-quick-questions");
+
+      function renderCompanyControls() {
+        companyBar.innerHTML = Object.keys(COMPANIES).map(comp =>
+          `<button type="button" class="vault-pill ${comp === selectedCompany ? 'active' : ''}" data-comp="${comp}">${comp}</button>`
+        ).join("");
+
+        companyBar.querySelectorAll(".vault-pill").forEach(btn => {
+          btn.addEventListener("click", () => {
+            selectedCompany = btn.dataset.comp;
+            renderCompanyControls();
+            const qVal = selectedCompany === "All" ? "Tell me about yourself" : `Why ${selectedCompany}?`;
+            vaultSearch.value = qVal;
+            answerDirectly(qVal);
+          });
+        });
+
+        const qs = COMPANIES[selectedCompany].topQs;
+        quickQBar.innerHTML = qs.map(q =>
+          `<button type="button" class="vault-q-pill" data-q="${q}">${q}</button>`
+        ).join("");
+
+        quickQBar.querySelectorAll(".vault-q-pill").forEach(btn => {
+          btn.addEventListener("click", () => {
+            vaultSearch.value = btn.dataset.q;
+            renderVaultProjects(btn.dataset.q);
+            answerDirectly(btn.dataset.q);
+          });
+        });
+      }
 
       function cleanQuery(raw) {
         return (raw || "")
           .toLowerCase()
           .replace(/[?!.,]/g, "")
-          .replace(/^(can you tell me about|tell me about|what is|what are|explain|define|how does|how do|describe)\s+/i, "")
+          .replace(/^(can you tell me about|tell me about|what is|what are|explain|define|how does|how do|describe|soham)\s+/i, "")
           .trim();
       }
 
@@ -554,7 +710,7 @@
         );
 
         if (matches.length === 0) {
-          vaultList.innerHTML = `<div class="vault-card-meta">Showing direct technical answer above for "<strong>${q}</strong>".</div>`;
+          vaultList.innerHTML = `<div class="vault-card-meta">Showing direct interview response above for "<strong>${q}</strong>".</div>`;
           return;
         }
 
@@ -568,22 +724,25 @@
       }
 
       async function answerDirectly(rawQuery) {
+        const rawLower = (rawQuery || "").toLowerCase().trim();
         const cleaned = cleanQuery(rawQuery);
-        if (!cleaned) return;
+        if (!cleaned && !rawLower) return;
 
         vaultExt.style.display = "block";
 
-        /* 1. Instant match against built-in Silicon / RTL / Embedded Interview KB */
+        /* 1. Instant Zero-Latency Match Against HR STAR + Silicon Tech KB */
         const kbHit = INTERVIEW_KB.find(entry =>
-          entry.keys.some(k => cleaned.includes(k) || k.includes(cleaned))
+          entry.keys.some(k => rawLower.includes(k) || cleaned.includes(k) || (cleaned.length >= 3 && k.includes(cleaned)))
         );
 
         if (kbHit) {
-          vaultExt.innerHTML = `<strong>[answer · ${kbHit.title}]</strong><br>${kbHit.ans}`;
+          const titleStr = typeof kbHit.title === "function" ? kbHit.title() : kbHit.title;
+          const ansStr = typeof kbHit.ans === "function" ? kbHit.ans() : kbHit.ans;
+          vaultExt.innerHTML = `<strong>[${selectedCompany} · ${titleStr}]</strong><br>${ansStr}`;
           return;
         }
 
-        /* 2. CORS-Safe Wikipedia Search + Extract API (origin=*) — renders right here, no external page needed */
+        /* 2. CORS-Safe Wikipedia Search + Extract API (origin=*) */
         vaultExt.innerHTML = `Fetching concise answer for <strong>${cleaned}</strong>...`;
         try {
           const searchUrl = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(cleaned)}&format=json&origin=*&srlimit=1`;
@@ -597,33 +756,35 @@
             const eData = await eRes.json();
             const page = eData?.query?.pages?.[topHit.pageid];
             if (page && page.extract) {
-              vaultExt.innerHTML = `<strong>[answer · ${page.title}]</strong><br>${page.extract}`;
+              vaultExt.innerHTML = `<strong>[${selectedCompany} · ${page.title}]</strong><br>${page.extract}`;
               return;
             }
           }
-          vaultExt.innerHTML = `<strong>[note]</strong> No exact encyclopedia entry for "<strong>${cleaned}</strong>". Try a core keyword like <code>SVA</code>, <code>UVM</code>, <code>AXI4</code>, <code>CDC</code>, <code>STA</code>, <code>Roofline</code>, or <code>CAN</code>.`;
+          vaultExt.innerHTML = `<strong>[note]</strong> No exact match for "<strong>${cleaned}</strong>". Click any HR/Tech trigger above or speak a core term (<code>SVA</code>, <code>UVM</code>, <code>AXI4</code>, <code>CDC</code>, <code>STA</code>, <code>Roofline</code>, <code>Strengths</code>, <code>Challenge</code>).`;
         } catch (err) {
-          vaultExt.innerHTML = `<strong>[offline fallback]</strong> Network unavailable. Built-in topics ready offline: <code>SVA</code>, <code>UVM</code>, <code>AXI4</code>, <code>CDC</code>, <code>STA</code>, <code>Roofline</code>, <code>CAN</code>, <code>EKF</code>.`;
+          vaultExt.innerHTML = `<strong>[offline ready]</strong> Click any HR or Technical trigger above for instant answers.`;
         }
       }
 
-      /* Shift+Tab Speech Recognition Engine */
+      /* Shift+Tab Speech Recognition Engine (Fast Interim + Final Trigger) */
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       let recognition = null;
       let isListening = false;
+      let interimTimer = null;
 
       function setMicUI(active, statusText) {
         isListening = active;
         if (active) {
           vaultTitle.classList.add("vault-mic-active");
-          vaultTitle.textContent = statusText || "[mic: listening... press shift+tab to stop]";
+          vaultTitle.textContent = statusText || "[mic: listening to HR / interviewer... shift+tab to stop]";
         } else {
           vaultTitle.classList.remove("vault-mic-active");
-          vaultTitle.textContent = statusText || "[chamber://soham-private-vault · ctrl+s · shift+tab mic]";
+          vaultTitle.textContent = statusText || "[chamber://interview-copilot · ctrl+s · shift+tab mic]";
         }
       }
 
       function stopMic() {
+        clearTimeout(interimTimer);
         if (recognition && isListening) {
           try { recognition.stop(); } catch (err) {}
         }
@@ -646,7 +807,7 @@
         recognition.continuous = true;
 
         recognition.onstart = function () {
-          setMicUI(true, "[mic: listening... press shift+tab to stop]");
+          setMicUI(true, "[mic: listening to HR / interviewer... shift+tab to stop]");
         };
 
         recognition.onresult = function (event) {
@@ -660,8 +821,12 @@
           if (clean) {
             vaultSearch.value = clean;
             renderVaultProjects(clean);
+            clearTimeout(interimTimer);
             if (hasFinal) {
               answerDirectly(clean);
+            } else {
+              /* Fast trigger 650ms after interviewer pauses mid-sentence */
+              interimTimer = setTimeout(() => answerDirectly(clean), 650);
             }
           }
         };
@@ -685,6 +850,7 @@
         const shouldOpen = typeof forceState === "boolean" ? forceState : !vaultBackdrop.classList.contains("open");
         vaultBackdrop.classList.toggle("open", shouldOpen);
         if (shouldOpen) {
+          renderCompanyControls();
           vaultExt.style.display = "none";
           vaultSearch.value = "";
           renderVaultProjects("");
