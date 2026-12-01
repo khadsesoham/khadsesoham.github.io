@@ -182,6 +182,9 @@
       margin-bottom: 12px;
       font-weight: 700;
     }
+    .vault-mic-active {
+      color: #2ea043;
+    }
     #vault-search {
       width: 100%;
       box-sizing: border-box;
@@ -268,13 +271,13 @@
   <div id="secret-vault-backdrop" role="dialog" aria-modal="true" aria-label="Private Engineering Chamber">
     <div id="secret-vault-box">
       <div class="vault-header">
-        <span>[chamber://soham-private-vault · ctrl+s]</span>
+        <span id="vault-title-text">[chamber://soham-private-vault · ctrl+s · shift+tab mic]</span>
         <button class="theme-btn" id="vault-close-btn" type="button">[esc]</button>
       </div>
       <input
         id="vault-search"
         type="text"
-        placeholder="Filter private project dossiers, or press Enter for external knowledge lookup..."
+        placeholder="Filter projects, press Enter for lookup, or Shift+Tab to listen via mic..."
         autocomplete="off"
       />
       <div id="vault-ext-result"></div>
@@ -441,7 +444,7 @@
       });
     });
 
-    /* Hidden Ctrl+S Private Chamber Logic */
+    /* Hidden Ctrl+S Private Chamber + Shift+Tab Mic Logic */
     (function () {
       const VAULT_PROJECTS = [
         {
@@ -487,6 +490,7 @@
       const vaultList = document.getElementById("vault-projects-list");
       const vaultExt = document.getElementById("vault-ext-result");
       const vaultClose = document.getElementById("vault-close-btn");
+      const vaultTitle = document.getElementById("vault-title-text");
 
       function renderVaultProjects(filterText) {
         const q = (filterText || "").trim().toLowerCase();
@@ -537,6 +541,80 @@
         }
       }
 
+      /* Shift+Tab Speech Recognition Engine */
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      let recognition = null;
+      let isListening = false;
+
+      function setMicUI(active, statusText) {
+        isListening = active;
+        if (active) {
+          vaultTitle.classList.add("vault-mic-active");
+          vaultTitle.textContent = statusText || "[mic: listening... press shift+tab to stop]";
+        } else {
+          vaultTitle.classList.remove("vault-mic-active");
+          vaultTitle.textContent = statusText || "[chamber://soham-private-vault · ctrl+s · shift+tab mic]";
+        }
+      }
+
+      function stopMic() {
+        if (recognition && isListening) {
+          try { recognition.stop(); } catch (err) {}
+        }
+        setMicUI(false);
+      }
+
+      function toggleMic() {
+        if (!SpeechRec) {
+          vaultExt.style.display = "block";
+          vaultExt.innerHTML = "Speech recognition is not supported in this browser. Use Chrome or Edge.";
+          return;
+        }
+        if (isListening) {
+          stopMic();
+          return;
+        }
+        recognition = new SpeechRec();
+        recognition.lang = "en-US";
+        recognition.interimResults = true;
+        recognition.continuous = true;
+
+        recognition.onstart = function () {
+          setMicUI(true, "[mic: listening... press shift+tab to stop]");
+        };
+
+        recognition.onresult = function (event) {
+          let transcript = "";
+          let hasFinal = false;
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            transcript += event.results[i][0].transcript;
+            if (event.results[i].isFinal) hasFinal = true;
+          }
+          const clean = transcript.trim();
+          if (clean) {
+            vaultSearch.value = clean;
+            renderVaultProjects(clean);
+            if (hasFinal) {
+              queryExternalKnowledge(clean);
+            }
+          }
+        };
+
+        recognition.onerror = function (event) {
+          setMicUI(false, "[mic error: " + event.error + " · shift+tab to retry]");
+        };
+
+        recognition.onend = function () {
+          if (isListening) setMicUI(false);
+        };
+
+        try {
+          recognition.start();
+        } catch (err) {
+          setMicUI(false);
+        }
+      }
+
       function toggleVault(forceState) {
         const shouldOpen = typeof forceState === "boolean" ? forceState : !vaultBackdrop.classList.contains("open");
         vaultBackdrop.classList.toggle("open", shouldOpen);
@@ -545,6 +623,8 @@
           vaultSearch.value = "";
           renderVaultProjects("");
           setTimeout(() => vaultSearch.focus(), 30);
+        } else {
+          stopMic();
         }
       }
 
@@ -552,6 +632,9 @@
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
           e.preventDefault();
           toggleVault();
+        } else if (e.shiftKey && e.key === "Tab" && vaultBackdrop.classList.contains("open")) {
+          e.preventDefault();
+          toggleMic();
         } else if (e.key === "Escape" && vaultBackdrop.classList.contains("open")) {
           toggleVault(false);
         }
