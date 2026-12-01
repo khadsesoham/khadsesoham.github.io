@@ -243,6 +243,12 @@
       font-size: 13px;
       line-height: 1.55;
     }
+    .vault-sub-hit {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 12.5px;
+    }
     .vault-card {
       border: 1px dashed var(--border);
       padding: 9px 12px;
@@ -296,24 +302,24 @@
     </div>
   </div>
 
-  <!-- Hidden Ctrl+S Interview & Private Engineering Chamber -->
+  <!-- Hidden Ctrl+S Universal Interview Co-Pilot -->
   <div id="secret-vault-backdrop" role="dialog" aria-modal="true" aria-label="Private Engineering Chamber">
     <div id="secret-vault-box">
       <div class="vault-header">
-        <span id="vault-title-text">[chamber://interview-copilot · ctrl+s · shift+tab mic]</span>
+        <span id="vault-title-text">[chamber://universal-copilot · ctrl+s · shift+tab mic]</span>
         <button class="theme-btn" id="vault-close-btn" type="button">[esc]</button>
       </div>
 
       <div class="vault-row-label">1. Select Target Company (Tailors Pitch & HR Answers):</div>
       <div class="vault-pill-bar" id="vault-company-bar"></div>
 
-      <div class="vault-row-label">2. Instant HR & Technical Triggers (Or Speak via Shift+Tab Mic):</div>
+      <div class="vault-row-label">2. Instant HR & Technical Triggers (Or Speak ANY Live Question via Shift+Tab):</div>
       <div class="vault-pill-bar" id="vault-quick-questions"></div>
 
       <input
         id="vault-search"
         type="text"
-        placeholder="Speak (Shift+Tab) or type any HR / Technical question and press Enter..."
+        placeholder="Speak (Shift+Tab) or type ANY question — Phonetic Fix + KB + Live Internet..."
         autocomplete="off"
       />
       <div id="vault-ext-result"></div>
@@ -480,23 +486,23 @@
       });
     });
 
-    /* Hidden Ctrl+S Company Interview Co-Pilot + Shift+Tab Mic */
+    /* Hidden Ctrl+S Universal Interview Co-Pilot + Phonetic Fix + Multi-Source Live Internet */
     (function () {
       const COMPANIES = {
         "All": {
           focus: "Silicon RTL/UVM Verification, Spatial AI Accelerators & Deterministic Embedded Control",
           why: "Your engineering culture rewards first-principles hardware ownership—from pre-silicon UVM/SVA verification to real-time deterministic systems.",
-          topQs: ["Tell me about yourself", "Why this company?", "Biggest technical challenge", "SVA verification", "UVM phasing", "AXI4 vs APB4", "CDC metastability"]
+          topQs: ["Tell me about yourself", "Why this company?", "Biggest technical challenge", "Branch prediction", "SVA verification", "UVM phasing", "AXI4 vs APB4", "CDC metastability"]
         },
         "NVIDIA": {
           focus: "GPU/AI Tensor Dataflow, High-Throughput Interconnects, UVM/SVA Coverage & CUDA/WebGPU Compute",
           why: "NVIDIA defines the compute-to-bandwidth frontier. My filed patent on a Reconfigurable Spatial Tensor Dataflow Accelerator (reducing HBM energy per op) and my interactive Roofline & WebGPU Inference Lab align directly with NVIDIA's silicon architecture and verification rigor.",
-          topQs: ["Tell me about yourself", "Why NVIDIA?", "Roofline ridge point", "SVA verification", "AXI4 vs APB4", "Biggest technical challenge"]
+          topQs: ["Tell me about yourself", "Why NVIDIA?", "Roofline ridge point", "Branch prediction", "SVA verification", "AXI4 vs APB4", "Biggest technical challenge"]
         },
         "Qualcomm": {
           focus: "Low-Power Mobile/Edge AI SoCs, AMBA AXI4/AHB Interconnects, DFT & UVM Verification",
           why: "Qualcomm's leadership in ultra-low-power heterogeneous SoCs directly matches my work on runtime-reconfigurable dataflows to minimize DRAM energy, 98.4% coverage AMBA AXI4/APB4 UVM verification, and STM32/RTOS edge telemetry.",
-          topQs: ["Tell me about yourself", "Why Qualcomm?", "AXI4 vs APB4", "CDC metastability", "STA setup and hold", "Biggest technical challenge"]
+          topQs: ["Tell me about yourself", "Why Qualcomm?", "AXI4 vs APB4", "CDC metastability", "STA setup and hold", "Branch prediction", "Biggest technical challenge"]
         },
         "NXP": {
           focus: "Automotive & Industrial Microcontrollers, CAN 2.0B / RS-485, Functional Safety & Pre-Silicon DV",
@@ -506,12 +512,12 @@
         "AMD": {
           focus: "Chiplet & Data-Center Compute Architecture, High-Speed Coherent Fabrics, UVM & Emulation",
           why: "AMD's chiplet and heterogeneous compute roadmap relies on airtight interconnect verification and memory-wall optimization—areas where I've achieved 98.4% AXI4 UVM coverage and patented a spatial tensor dataflow engine.",
-          topQs: ["Tell me about yourself", "Why AMD?", "Roofline ridge point", "UVM phasing", "STA setup and hold", "Biggest technical challenge"]
+          topQs: ["Tell me about yourself", "Why AMD?", "Branch prediction", "Roofline ridge point", "UVM phasing", "STA setup and hold", "Biggest technical challenge"]
         },
         "Ampere": {
           focus: "Cloud-Native & AI Compute SoCs, Pune Emulation Verification (AXI4/CHI), Bare-Metal C++",
           why: "Ampere's Pune emulation and verification team pushes multi-core cloud and AI compute SoCs to production. Being based in Pune with hands-on AMBA AXI4 UVM/SVA verification, bare-metal C++, and spatial AI accelerator design makes me an immediate fit.",
-          topQs: ["Tell me about yourself", "Why Ampere?", "AXI4 vs APB4", "UVM phasing", "SVA verification", "Biggest technical challenge"]
+          topQs: ["Tell me about yourself", "Why Ampere?", "Branch prediction", "AXI4 vs APB4", "UVM phasing", "SVA verification", "Biggest technical challenge"]
         },
         "Meta": {
           focus: "Infra Silicon Enablement (MTIA), Physical/RTL Design Flows, AI Inference Bottlenecks",
@@ -531,6 +537,35 @@
       };
 
       let selectedCompany = "All";
+
+      /* Phonetic Auto-Corrector for Voice Recognition Mishearings */
+      const PHONETIC_FIXES = [
+        [/brains? predictions?/gi, "branch prediction"],
+        [/superscale/gi, "superscalar"],
+        [/cash coherence|cache coherency/gi, "cache coherence"],
+        [/out of border/gi, "out of order"],
+        [/very log|very long/gi, "verilog"],
+        [/system very log/gi, "systemverilog"],
+        [/you v m|u v m/gi, "uvm"],
+        [/s v a/gi, "sva"],
+        [/c d c/gi, "cdc"],
+        [/s t a/gi, "sta"],
+        [/e k f/gi, "ekf"],
+        [/h i l/gi, "hil"],
+        [/d m a/gi, "dma"],
+        [/r t o s/gi, "rtos"],
+        [/f p g a/gi, "fpga"],
+        [/a x i/gi, "axi"],
+        [/a p b/gi, "apb"]
+      ];
+
+      function normalizeSpeechText(text) {
+        let out = text || "";
+        PHONETIC_FIXES.forEach(([regex, replacement]) => {
+          out = out.replace(regex, replacement);
+        });
+        return out;
+      }
 
       const VAULT_PROJECTS = [
         {
@@ -571,7 +606,7 @@
         }
       ];
 
-      /* Built-in HR STAR + Silicon Technical Knowledge Base */
+      /* Built-in HR STAR + Computer Architecture + Silicon Verification KB */
       const INTERVIEW_KB = [
         {
           keys: ["tell me about yourself", "introduce yourself", "walk me through your resume", "background"],
@@ -611,6 +646,21 @@
           keys: ["5 years", "five years", "future", "career goal", "long term"],
           title: "HR · 5-Year Career Vision",
           ans: () => `“In the near term, I want to grow into a strong Silicon / Verification Engineer owning critical subsystem blocks from architecture through tapeout. Following my upcoming Spring 2027 UC Berkeley EECS exchange and graduate research, my 5-year goal is to lead next-generation AI compute and interconnect architecture—bridging workload-level Roofline efficiency with silicon implementation.”`
+        },
+        {
+          keys: ["branch prediction", "superscalar", "btb", "tage", "speculative execution", "pipeline flush"],
+          title: "Arch · Branch Prediction in Superscalar CPUs",
+          ans: () => "In deep, wide-issue <strong>superscalar pipelines</strong> (fetching 4–8 instructions/cycle), waiting until a branch resolves in Execute causes severe control-hazard bubbles. Hardware combines: <strong>(1) Branch Target Buffer (BTB)</strong> + Return Address Stack (RAS) in Fetch to predict the target PC in 1 cycle; <strong>(2) Dynamic Direction Predictors</strong> (2-bit saturating counters, <strong>GShare</strong> XORing global branch history with PC, or modern <strong>TAGE</strong> tagged geometric history tables) to predict Taken/Not-Taken; and <strong>(3) Speculative Execution + Reorder Buffer (ROB)</strong> to commit on hit or flush/recover state on misprediction."
+        },
+        {
+          keys: ["cache coherence", "mesi", "moesi", "snooping", "directory", "false sharing"],
+          title: "Arch · Multi-Core Cache Coherence (MESI / MOESI)",
+          ans: () => "Ensures all cores see a consistent view of shared memory. <strong>MESI</strong> tracks cache line states: <strong>Modified</strong> (dirty, exclusive), <strong>Exclusive</strong> (clean, only copy), <strong>Shared</strong> (clean, multiple caches), and <strong>Invalid</strong>. <strong>MOESI</strong> adds <strong>Owned</strong> so dirty lines can be shared directly cache-to-cache without writing back to DRAM first. Implemented via <strong>Bus Snooping</strong> (small core counts) or <strong>Directory-Based Coherence</strong> (scalable many-core/chiplet fabrics)."
+        },
+        {
+          keys: ["out of order", "tomasulo", "register renaming", "rob", "reorder buffer", "hazard"],
+          title: "Arch · Out-of-Order Execution & Register Renaming",
+          ans: () => "Eliminates structural, data (RAW/WAR/WAW), and control stalls: <strong>Register Renaming</strong> maps architectural registers onto a larger Physical Register File (PRF) to eliminate false <strong>WAR and WAW hazards</strong>; instructions wait in <strong>Reservation Stations</strong> until source operands are ready on the Common Data Bus (CDB), execute out-of-order, and retire <strong>in-order via the Reorder Buffer (ROB)</strong> for precise exceptions."
         },
         {
           keys: ["sva", "systemverilog assertion", "assertion", "concurrent", "immediate"],
@@ -693,11 +743,20 @@
       }
 
       function cleanQuery(raw) {
-        return (raw || "")
+        const fixed = normalizeSpeechText(raw || "");
+        return fixed
           .toLowerCase()
           .replace(/[?!.,]/g, "")
-          .replace(/^(can you tell me about|tell me about|what is|what are|explain|define|how does|how do|describe|soham)\s+/i, "")
+          .replace(/^(can you tell me about|can you explain|could you explain|tell me about|what is the difference between|what is|what are|explain|define|how does|how do|how is|why do we use|why is|describe|soham)\s+/i, "")
+          .replace(/\b(works?|working|work|in|on|for|the|a|an|of|to)\b/g, " ")
+          .replace(/\s+/g, " ")
           .trim();
+      }
+
+      function stripHtml(html) {
+        const tmp = document.createElement("div");
+        tmp.innerHTML = html || "";
+        return (tmp.textContent || tmp.innerText || "").replace(/\s+/g, " ").trim();
       }
 
       function renderVaultProjects(filterText) {
@@ -710,7 +769,7 @@
         );
 
         if (matches.length === 0) {
-          vaultList.innerHTML = `<div class="vault-card-meta">Showing direct interview response above for "<strong>${q}</strong>".</div>`;
+          vaultList.innerHTML = `<div class="vault-card-meta">Universal answer displayed above for "<strong>${q}</strong>".</div>`;
           return;
         }
 
@@ -723,16 +782,57 @@
         `).join("");
       }
 
+      async function fetchWikiLive(query) {
+        const searchUrl = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&format=json&origin=*&srlimit=3`;
+        const sRes = await fetch(searchUrl);
+        const sData = await sRes.json();
+        const hits = sData?.query?.search || [];
+        if (!hits.length) return null;
+
+        const topHit = hits[0];
+        const extractUrl = `https://en.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&exsentences=4&pageids=${topHit.pageid}&format=json&origin=*`;
+        const eRes = await fetch(extractUrl);
+        const eData = await eRes.json();
+        const page = eData?.query?.pages?.[topHit.pageid];
+        if (page && page.extract) {
+          return {
+            source: "Live Web · Wikipedia",
+            title: page.title,
+            text: page.extract,
+            extra: hits[1] ? `${hits[1].title}: ${stripHtml(hits[1].snippet)}...` : ""
+          };
+        }
+        return null;
+      }
+
+      async function fetchStackExchangeLive(query, site) {
+        const url = `https://api.stackexchange.com/2.3/search/advanced?order=desc&sort=relevance&q=${encodeURIComponent(query)}&site=${site}&filter=withbody&pagesize=2`;
+        const res = await fetch(url);
+        const data = await res.json();
+        const items = data?.items || [];
+        if (!items.length) return null;
+
+        const top = items[0];
+        const cleanBody = stripHtml(top.body).slice(0, 320);
+        return {
+          source: site === "electronics" ? "Live Web · Electronics Engineering" : "Live Web · StackOverflow",
+          title: stripHtml(top.title),
+          text: cleanBody ? `${cleanBody}...` : stripHtml(top.title),
+          extra: items[1] ? `Related: ${stripHtml(items[1].title)}` : ""
+        };
+      }
+
       async function answerDirectly(rawQuery) {
-        const rawLower = (rawQuery || "").toLowerCase().trim();
-        const cleaned = cleanQuery(rawQuery);
+        const fixedRaw = normalizeSpeechText(rawQuery || "");
+        const rawLower = fixedRaw.toLowerCase().trim();
+        const cleaned = cleanQuery(fixedRaw);
         if (!cleaned && !rawLower) return;
 
         vaultExt.style.display = "block";
 
-        /* 1. Instant Zero-Latency Match Against HR STAR + Silicon Tech KB */
+        /* 1. Instant Zero-Latency Match Against Built-in HR STAR + Architecture + Silicon KB */
         const kbHit = INTERVIEW_KB.find(entry =>
-          entry.keys.some(k => rawLower.includes(k) || cleaned.includes(k) || (cleaned.length >= 3 && k.includes(cleaned)))
+          entry.keys.some(k => rawLower.includes(k) || cleaned.includes(k) || (cleaned.length >= 4 && k.includes(cleaned)))
         );
 
         if (kbHit) {
@@ -742,31 +842,55 @@
           return;
         }
 
-        /* 2. CORS-Safe Wikipedia Search + Extract API (origin=*) */
-        vaultExt.innerHTML = `Fetching concise answer for <strong>${cleaned}</strong>...`;
+        /* 2. Universal Live Internet Search (Wikipedia + Electronics SE + StackOverflow in parallel) */
+        vaultExt.innerHTML = `Searching live internet for <strong>${cleaned}</strong>...`;
         try {
-          const searchUrl = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(cleaned)}&format=json&origin=*&srlimit=1`;
-          const sRes = await fetch(searchUrl);
-          const sData = await sRes.json();
-          const topHit = sData?.query?.search?.[0];
+          let [wikiRes, eeRes, soRes] = await Promise.allSettled([
+            fetchWikiLive(cleaned),
+            fetchStackExchangeLive(cleaned, "electronics"),
+            fetchStackExchangeLive(cleaned, "stackoverflow")
+          ]);
 
-          if (topHit) {
-            const extractUrl = `https://en.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&exsentences=4&pageids=${topHit.pageid}&format=json&origin=*`;
-            const eRes = await fetch(extractUrl);
-            const eData = await eRes.json();
-            const page = eData?.query?.pages?.[topHit.pageid];
-            if (page && page.extract) {
-              vaultExt.innerHTML = `<strong>[${selectedCompany} · ${page.title}]</strong><br>${page.extract}`;
-              return;
-            }
+          let wiki = wikiRes.status === "fulfilled" ? wikiRes.value : null;
+          let ee = eeRes.status === "fulfilled" ? eeRes.value : null;
+          let so = soRes.status === "fulfilled" ? soRes.value : null;
+
+          /* 3. Auto-Fallback: If multi-word query returned nothing, retry with top 2 longest keywords */
+          if (!wiki && !ee && !so && cleaned.split(" ").length > 2) {
+            const topKeywords = cleaned
+              .split(" ")
+              .sort((a, b) => b.length - a.length)
+              .slice(0, 2)
+              .join(" ");
+            const [w2, e2] = await Promise.allSettled([
+              fetchWikiLive(topKeywords),
+              fetchStackExchangeLive(topKeywords, "electronics")
+            ]);
+            wiki = w2.status === "fulfilled" ? w2.value : null;
+            ee = e2.status === "fulfilled" ? e2.value : null;
           }
-          vaultExt.innerHTML = `<strong>[note]</strong> No exact match for "<strong>${cleaned}</strong>". Click any HR/Tech trigger above or speak a core term (<code>SVA</code>, <code>UVM</code>, <code>AXI4</code>, <code>CDC</code>, <code>STA</code>, <code>Roofline</code>, <code>Strengths</code>, <code>Challenge</code>).`;
+
+          const primary = wiki || ee || so;
+          const secondary = wiki ? (ee || so) : (ee ? so : null);
+
+          if (primary) {
+            let html = `<strong>[${primary.source} · ${primary.title}]</strong><br>${primary.text}`;
+            if (secondary) {
+              html += `<div class="vault-sub-hit"><strong>[${secondary.source}]</strong> ${secondary.title} — ${secondary.text.slice(0, 200)}...</div>`;
+            } else if (primary.extra) {
+              html += `<div class="vault-sub-hit">${primary.extra}</div>`;
+            }
+            vaultExt.innerHTML = html;
+            return;
+          }
+
+          vaultExt.innerHTML = `<strong>[live search]</strong> Tried all live sources for "<strong>${cleaned}</strong>". Speak 2 core technical nouns (e.g., <code>PCIe LTSSM</code>, <code>virtual memory</code>, <code>MOSFET gate charge</code>).`;
         } catch (err) {
-          vaultExt.innerHTML = `<strong>[offline ready]</strong> Click any HR or Technical trigger above for instant answers.`;
+          vaultExt.innerHTML = `<strong>[offline fallback]</strong> Network unavailable; built-in HR & Silicon answers remain active.`;
         }
       }
 
-      /* Shift+Tab Speech Recognition Engine (Fast Interim + Final Trigger) */
+      /* Shift+Tab Speech Recognition Engine (Auto-Corrects Technical Terms + Live Internet) */
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       let recognition = null;
       let isListening = false;
@@ -776,10 +900,10 @@
         isListening = active;
         if (active) {
           vaultTitle.classList.add("vault-mic-active");
-          vaultTitle.textContent = statusText || "[mic: listening to HR / interviewer... shift+tab to stop]";
+          vaultTitle.textContent = statusText || "[mic: listening... shift+tab to stop]";
         } else {
           vaultTitle.classList.remove("vault-mic-active");
-          vaultTitle.textContent = statusText || "[chamber://interview-copilot · ctrl+s · shift+tab mic]";
+          vaultTitle.textContent = statusText || "[chamber://universal-copilot · ctrl+s · shift+tab mic]";
         }
       }
 
@@ -807,7 +931,7 @@
         recognition.continuous = true;
 
         recognition.onstart = function () {
-          setMicUI(true, "[mic: listening to HR / interviewer... shift+tab to stop]");
+          setMicUI(true, "[mic: listening... shift+tab to stop]");
         };
 
         recognition.onresult = function (event) {
@@ -817,16 +941,15 @@
             transcript += event.results[i][0].transcript;
             if (event.results[i].isFinal) hasFinal = true;
           }
-          const clean = transcript.trim();
-          if (clean) {
-            vaultSearch.value = clean;
-            renderVaultProjects(clean);
+          const corrected = normalizeSpeechText(transcript.trim());
+          if (corrected) {
+            vaultSearch.value = corrected;
+            renderVaultProjects(corrected);
             clearTimeout(interimTimer);
             if (hasFinal) {
-              answerDirectly(clean);
+              answerDirectly(corrected);
             } else {
-              /* Fast trigger 650ms after interviewer pauses mid-sentence */
-              interimTimer = setTimeout(() => answerDirectly(clean), 650);
+              interimTimer = setTimeout(() => answerDirectly(corrected), 650);
             }
           }
         };
