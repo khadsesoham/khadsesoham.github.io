@@ -39,22 +39,7 @@ My Cave
   
  <ul>
   <li>
-    <strong>Recent Posts</strong>
-    <span id="site-post-clock" style="opacity:0.7; font-size:0.9em;"></span>
-    <ul id="local-recent-posts">
-      {% for post in site.posts limit:5 %}
-      <li>
-        <span class="post-ts" data-iso="{{ post.date | date_to_xmlschema }}">
-          {{ post.date | date: "%Y-%m-%d" }}
-        </span>
-        <a href="{{ post.url }}">{{ post.title }}</a>
-      </li>
-      {% endfor %}
-    </ul>
-  </li>
-
-  <li>
-    <strong>Live Systems Feed</strong>
+    <strong>Quant Feed</strong>
     <span id="sys-feed-status" style="opacity:0.75; font-size:0.9em;">(syncing...)</span>
     <a href="#" id="sys-sync-now" style="font-size:0.9em;">[sync now]</a>
     <ul id="sys-feed-list">
@@ -66,9 +51,16 @@ My Cave
 <script>
 (function () {
   const FEEDS = [
-    { name: "HRT Tech",   url: "https://www.hudsonrivertrading.com/hrtbeat/feed/" },
-    { name: "LWN Kernel", url: "https://lwn.net/headlines/newrss" },
-    { name: "Cloudflare", url: "https://blog.cloudflare.com/tag/engineering/rss/" }
+   const FEEDS = [
+    // Quant & Trading Systems
+    { name: "Jane Street", url: "https://blog.janestreet.com/feed.xml" },
+    { name: "Quant (arXiv)", url: "https://rss.arxiv.org/rss/q-fin.TR" },
+    // AI & ML Systems
+    { name: "Hugging Face", url: "https://huggingface.co/blog/feed.xml" },
+    { name: "AI Systems (arXiv)", url: "https://rss.arxiv.org/rss/cs.AI" },
+    // Low-Latency Systems
+    { name: "LWN Kernel", url: "https://lwn.net/headlines/newrss" }
+  ];
   ];
 
   const statusEl = document.getElementById("sys-feed-status");
