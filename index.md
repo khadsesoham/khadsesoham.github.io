@@ -135,7 +135,7 @@ My Cave
   * Reconfigurable Spatial Tensor Dataflow Engine *(Filed Patent)*
   * [Linux Kernel Network Telemetry & Packet Anomaly Daemon](/projects/linux-network-telemetry-daemon/) *(C++17 · Linux /proc · Netlink · epoll · TCP/IP)*
   * [Lock-Free L3 Limit Order Book & Matching Engine Simulator](/projects/lock-free-l3-order-book/) *(C++20 · Cache-Line Alignment · Deterministic Replay)*
-  * [Autonomous Sensor-Fusion & HIL Control Platform](/projects/autonomous-sensor-fusion/) *(C++ · ROS2 · EKF)*
+  * [Inline Pre-Trade Risk & Kill-Switch Gateway](/projects/inline-pre-trade-risk-gateway/) *(C++20 · Branchless · Atomics · Token Bucket)*
   * [AMBA APB / AXI4 UVM 1.2 & SVA Verification Suite](/projects/amba-apb-axi4-uvm/)
 {% comment %}
   * [Traffic Sign Recognition and AutoML](/projects/traffic-sign-recognition/)
