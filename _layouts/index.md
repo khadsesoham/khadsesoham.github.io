@@ -15,7 +15,7 @@ My Cave
   * [linkedin](https://linkedin.com/in/soham-khadse-)
     
 * Blogs by category
-  * Custom AI Silicon & VLSI - Will keep on updating this as I go through
+  * Computer Architecture & Performance
     * 2026-11-30 [reconfigurable spatial tensor dataflow engine]({% post_url 2026-11-30-spatial-tensor-dataflow %})
     * 2026-11-28 [vericoder: enhancing llm-based rtl code generation through functional correctness validation]({% post_url 2026-11-28-vericoder-functional-rtl-generation %})
   * LMs - Data, Model, Training, and Inference
