@@ -24,119 +24,149 @@ My Cave
     * 2026-11-30 [stable audio: fast timing-conditioned latent audio diffusion]({% post_url 2026-11-30-stable-audio-latent-diffusion %})
   * Miscellaneous & Fun
 * [all categories](/categories/)
-  
-* Recent Posts
-  {% for post in site.posts limit:5 %}
-  * {{ post.date | date: "%Y-%m-%d" }} [{{ post.title }}]({{ post.url }})
-  {% endfor %}
-<ul>
-  <li> Industry Feed
-    <span id="feed-status" style="color:#555; font-size:12px;">(initializing...)</span>
-    <span id="feed-countdown" style="color:#777; font-size:12px;"></span>
-    <a href="#" id="refresh-feed" style="font-size:12px;">[sync now]</a>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; align-items: start; margin: 1.5rem 0;">
+  <div>
+    <strong>Projects &amp; Work</strong>
     <ul>
+      <li>Reconfigurable Spatial Tensor Dataflow Engine <em>(Filed Patent)</em></li>
+      <li><a href="/projects/linux-network-telemetry-daemon/">Linux Kernel Network Telemetry &amp; Packet Anomaly Daemon</a> <em>(C++17 · Linux /proc · Netlink · epoll · TCP/IP)</em></li>
+      <li><a href="/projects/lock-free-l3-order-book/">Lock-Free L3 Limit Order Book &amp; Matching Engine Simulator</a> <em>(C++20 · Cache-Line Alignment · Deterministic Replay)</em></li>
+      <li><a href="/projects/inline-pre-trade-risk-gateway/">Inline Pre-Trade Risk &amp; Kill-Switch Gateway</a> <em>(C++20 · Branchless · Atomics · Token Bucket)</em></li>
+      <li><a href="/projects/udp-multicast-ab-feed-arbitrator/">Redundant UDP Multicast A/B Feed Arbitrator &amp; Gap-Recovery Engine</a> <em>(C++20 · UDP Multicast · epoll / recvmmsg · Lock-Free Bitmask)</em></li>
+    </ul>
+  </div>
+ <ul>
+  <li>
+    <strong>Recent Posts</strong>
+    <span id="site-post-clock" style="opacity:0.7; font-size:0.9em;"></span>
+    <ul id="local-recent-posts">
+      {% for post in site.posts limit:5 %}
       <li>
-        <details open>
-          <summary style="cursor:pointer;">Superintelligence &amp; AI Industry </summary>
-          <ul id="ai-live-feed">
-            <li>Fetching fresh posts...</li>
-          </ul>
-        </details>
+        <span class="post-ts" data-iso="{{ post.date | date_to_xmlschema }}">
+          {{ post.date | date: "%Y-%m-%d" }}
+        </span>
+        <a href="{{ post.url }}">{{ post.title }}</a>
       </li>
-      <li>
-        <details open>
-          <summary style="cursor:pointer;">Electronics &amp; Semiconductor Industry </summary>
-          <ul id="elec-live-feed">
-            <li>Fetching fresh posts...</li>
-          </ul>
-        </details>
-      </li>
+      {% endfor %}
+    </ul>
+  </li>
+
+  <li>
+    <strong>Live Systems Feed</strong>
+    <span id="sys-feed-status" style="opacity:0.75; font-size:0.9em;">(syncing...)</span>
+    <a href="#" id="sys-sync-now" style="font-size:0.9em;">[sync now]</a>
+    <ul id="sys-feed-list">
+      <li>Loading real-time posts from HRT Tech Blog, LWN.net &amp; Cloudflare...</li>
     </ul>
   </li>
 </ul>
+
 <script>
-  let lastSyncedMinute = -1;
+(function () {
+  const FEEDS = [
+    { name: "HRT Tech",   url: "https://www.hudsonrivertrading.com/hrtbeat/feed/" },
+    { name: "LWN Kernel", url: "https://lwn.net/headlines/newrss" },
+    { name: "Cloudflare", url: "https://blog.cloudflare.com/tag/engineering/rss/" }
+  ];
 
-  async function loadIndustryFeed(hnQuery, fallbackTag, elementId) {
-    const container = document.getElementById(elementId);
-    const hnUrl = `https://hn.algolia.com/api/v1/search_by_date?query=${encodeURIComponent(hnQuery)}&tags=story&hitsPerPage=10`;
+  const statusEl = document.getElementById("sys-feed-status");
+  const listEl   = document.getElementById("sys-feed-list");
+  const syncBtn  = document.getElementById("sys-sync-now");
+  const clockEl  = document.getElementById("site-post-clock");
 
-    try {
-      const res = await fetch(hnUrl);
-      if (!res.ok) throw new Error('HN fetch failed');
-      const data = await res.json();
-      if (!data.hits || data.hits.length === 0) throw new Error('Empty HN results');
+  let countdown = 60;
 
-      container.innerHTML = '';
-      data.hits.forEach(item => {
-        const link = item.url || `https://news.ycombinator.com/item?id=${item.objectID}`;
-        const date = item.created_at ? item.created_at.slice(0, 10) : '';
-        const li = document.createElement('li');
-        li.innerHTML = `${date} <a href="${link}" target="_blank" rel="noopener noreferrer">${item.title}</a>`;
-        container.appendChild(li);
-      });
-    } catch (err) {
-      // Automatic CORS-safe fallback if HN Algolia is unreachable
-      try {
-        const fbRes = await fetch(`https://dev.to/api/articles?tag=${fallbackTag}&per_page=10`);
-        const fbData = await fbRes.json();
-        container.innerHTML = '';
-        fbData.forEach(post => {
-          const date = post.published_at ? post.published_at.slice(0, 10) : '';
-          const li = document.createElement('li');
-          li.innerHTML = `${date} <a href="${post.url}" target="_blank" rel="noopener noreferrer">${post.title}</a>`;
-          container.appendChild(li);
-        });
-      } catch (fbErr) {
-        container.innerHTML = '<li>Unable to load live feed right now.</li>';
+  function formatIST(dateObj) {
+    return dateObj.toLocaleString("en-CA", {
+      timeZone: "Asia/Kolkata",
+      year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", hour12: false
+    }).replace(",", "") + " IST";
+  }
+
+  function timeAgo(dateObj) {
+    const sec = Math.max(0, Math.floor((Date.now() - dateObj.getTime()) / 1000));
+    if (sec < 60) return "just now";
+    const min = Math.floor(sec / 60);
+    if (min < 60) return min + "m ago";
+    const hr = Math.floor(min / 60);
+    if (hr < 24) return hr + "h ago";
+    return Math.floor(hr / 24) + "d ago";
+  }
+
+  function updateLocalPostTimes() {
+    if (clockEl) clockEl.textContent = " · Site Time: " + formatIST(new Date());
+    document.querySelectorAll(".post-ts").forEach(el => {
+      const d = new Date(el.getAttribute("data-iso"));
+      if (!isNaN(d)) {
+        el.textContent = d.toISOString().slice(0, 10) + " (" + timeAgo(d) + ")";
       }
+    });
+  }
+
+  async function fetchFeed(feed) {
+    const api = "https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(feed.url);
+    const res = await fetch(api);
+    if (!res.ok) return [];
+    const data = await res.json();
+    if (data.status !== "ok" || !data.items) return [];
+    return data.items.slice(0, 3).map(item => ({
+      source: feed.name,
+      title: item.title,
+      link: item.link,
+      date: new Date(item.pubDate.replace(" ", "T") + "Z")
+    }));
+  }
+
+  async function syncFeeds() {
+    statusEl.textContent = "(syncing...)";
+    try {
+      const results = await Promise.allSettled(FEEDS.map(fetchFeed));
+      const items = results
+        .filter(r => r.status === "fulfilled")
+        .flatMap(r => r.value)
+        .filter(i => !isNaN(i.date))
+        .sort((a, b) => b.date - a.date)
+        .slice(0, 8);
+
+      if (!items.length) {
+        listEl.innerHTML = "<li>Feed temporarily unavailable — click [sync now] to retry.</li>";
+      } else {
+        listEl.innerHTML = items.map(item => `
+          <li>
+            <span>${formatIST(item.date)} (${timeAgo(item.date)})</span>
+            <strong>[${item.source}]</strong>
+            <a href="${item.link}" target="_blank" rel="noopener">${item.title}</a>
+          </li>
+        `).join("");
+      }
+      countdown = 60;
+      statusEl.textContent = "· synced " + formatIST(new Date()) + " · next sync in " + countdown + "s";
+    } catch (e) {
+      statusEl.textContent = "(sync error)";
     }
   }
 
-  async function refreshAllFeeds() {
-    const status = document.getElementById('feed-status');
-    status.textContent = '(syncing...)';
-
-    await Promise.all([
-      loadIndustryFeed('AI LLM AGI superintelligence', 'ai', 'ai-live-feed'),
-      loadIndustryFeed('semiconductor chip ASIC VLSI electronics', 'hardware', 'elec-live-feed')
-    ]);
-
-    const istTime = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Kolkata', hour12: false });
-    status.textContent = `(synced ${istTime} IST)`;
-  }
-
-  function tickFeedWithClock() {
-    const now = new Date();
-    const sec = now.getSeconds();
-    const min = now.getMinutes();
-    const remaining = 60 - sec;
-
-    document.getElementById('feed-countdown').textContent = `· next sync in ${remaining}s`;
-
-    if (sec === 0 && min !== lastSyncedMinute) {
-      lastSyncedMinute = min;
-      refreshAllFeeds();
-    }
-  }
-
-  document.getElementById('refresh-feed').addEventListener('click', (e) => {
+  syncBtn.addEventListener("click", (e) => {
     e.preventDefault();
-    refreshAllFeeds();
+    syncFeeds();
   });
 
-  refreshAllFeeds();
-  tickFeedWithClock();
-  setInterval(tickFeedWithClock, 1000);
+  updateLocalPostTimes();
+  syncFeeds();
+
+  setInterval(() => {
+    updateLocalPostTimes();
+    countdown = Math.max(0, countdown - 1);
+    if (countdown === 0) {
+      syncFeeds();
+    } else if (!statusEl.textContent.includes("syncing")) {
+      statusEl.textContent = "· next sync in " + countdown + "s";
+    }
+  }, 1000);
+})();
 </script>
-  
-* Projects & Work
-  
-  * Reconfigurable Spatial Tensor Dataflow Engine *(Filed Patent)*
-  * [Linux Kernel Network Telemetry & Packet Anomaly Daemon](/projects/linux-network-telemetry-daemon/) *(C++17 · Linux /proc · Netlink · epoll · TCP/IP)*
-  * [Lock-Free L3 Limit Order Book & Matching Engine Simulator](/projects/lock-free-l3-order-book/) *(C++20 · Cache-Line Alignment · Deterministic Replay)*
-  * [Inline Pre-Trade Risk & Kill-Switch Gateway](/projects/inline-pre-trade-risk-gateway/) *(C++20 · Branchless · Atomics · Token Bucket)*
-  * [Redundant UDP Multicast A/B Feed Arbitrator & Gap-Recovery Engine](/projects/udp-multicast-ab-feed-arbitrator/) *(C++20 · UDP Multicast · epoll / recvmmsg · Lock-Free Bitmask)*
+
 {% comment %}
   * [Traffic Sign Recognition and AutoML](/projects/traffic-sign-recognition/)
   * [Automotive CAN 2.0B / RS-485 ECU Telemetry Node](/projects/automotive-can-ecu/) *(STM32 · 4-Layer KiCad PCB)*
