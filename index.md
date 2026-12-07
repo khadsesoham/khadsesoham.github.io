@@ -131,7 +131,7 @@ My Cave
 </script>
   
 * Projects & Work
-  - Projects & Work
+  
   * Reconfigurable Spatial Tensor Dataflow Engine *(Filed Patent)*
   * [Linux Kernel Network Telemetry & Packet Anomaly Daemon](/projects/linux-network-telemetry-daemon/) *(C++17 · Linux /proc · Netlink · epoll · TCP/IP)*
   * [Lock-Free L3 Limit Order Book & Matching Engine Simulator](/projects/lock-free-l3-order-book/) *(C++20 · Cache-Line Alignment · Deterministic Replay)*
