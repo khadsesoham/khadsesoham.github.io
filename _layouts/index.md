@@ -36,7 +36,8 @@ My Cave
       <li><a href="/projects/udp-multicast-ab-feed-arbitrator/">Redundant UDP Multicast A/B Feed Arbitrator &amp; Gap-Recovery Engine</a> <em>(C++20 · UDP Multicast · epoll / recvmmsg · Lock-Free Bitmask)</em></li>
     </ul>
   </div>
-  <ul>
+  
+ <ul>
   <li>
     <strong>Recent Posts</strong>
     <span id="site-post-clock" style="opacity:0.7; font-size:0.9em;"></span>
