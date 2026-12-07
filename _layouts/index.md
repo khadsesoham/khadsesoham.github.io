@@ -50,36 +50,21 @@ My Cave
 
 <script>
 (function () {
-  const FEEDS = [
-   const FEEDS = [
-    // Quant & Trading Systems
-    { name: "Jane Street", url: "https://blog.janestreet.com/feed.xml" },
-    { name: "Quant (arXiv)", url: "https://rss.arxiv.org/rss/q-fin.TR" },
-    // AI & ML Systems
-    { name: "Hugging Face", url: "https://huggingface.co/blog/feed.xml" },
-    { name: "AI Systems (arXiv)", url: "https://rss.arxiv.org/rss/cs.AI" },
-    // Low-Latency Systems
-    { name: "LWN Kernel", url: "https://lwn.net/headlines/newrss" }
-  ];
-  ];
-
   const statusEl = document.getElementById("sys-feed-status");
   const listEl   = document.getElementById("sys-feed-list");
   const syncBtn  = document.getElementById("sys-sync-now");
-  const clockEl  = document.getElementById("site-post-clock");
+  let countdown  = 60;
 
-  let countdown = 60;
-
-  function formatIST(dateObj) {
-    return dateObj.toLocaleString("en-CA", {
+  function formatIST(d) {
+    return d.toLocaleString("en-CA", {
       timeZone: "Asia/Kolkata",
       year: "numeric", month: "2-digit", day: "2-digit",
       hour: "2-digit", minute: "2-digit", hour12: false
     }).replace(",", "") + " IST";
   }
 
-  function timeAgo(dateObj) {
-    const sec = Math.max(0, Math.floor((Date.now() - dateObj.getTime()) / 1000));
+  function timeAgo(d) {
+    const sec = Math.max(0, Math.floor((Date.now() - d.getTime()) / 1000));
     if (sec < 60) return "just now";
     const min = Math.floor(sec / 60);
     if (min < 60) return min + "m ago";
@@ -88,78 +73,100 @@ My Cave
     return Math.floor(hr / 24) + "d ago";
   }
 
-  function updateLocalPostTimes() {
-    if (clockEl) clockEl.textContent = " · Site Time: " + formatIST(new Date());
-    document.querySelectorAll(".post-ts").forEach(el => {
-      const d = new Date(el.getAttribute("data-iso"));
-      if (!isNaN(d)) {
-        el.textContent = d.toISOString().slice(0, 10) + " (" + timeAgo(d) + ")";
-      }
-    });
+  async function fetchWithTimeout(url, ms = 4500) {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), ms);
+    try {
+      const res = await fetch(url, { signal: ctrl.signal });
+      return res.ok ? await res.json() : null;
+    } catch {
+      return null;
+    } finally {
+      clearTimeout(t);
+    }
   }
 
-  async function fetchFeed(feed) {
-    const api = "https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(feed.url);
-    const res = await fetch(api);
-    if (!res.ok) return [];
-    const data = await res.json();
-    if (data.status !== "ok" || !data.items) return [];
-    return data.items.slice(0, 3).map(item => ({
-      source: feed.name,
-      title: item.title,
-      link: item.link,
-      date: new Date(item.pubDate.replace(" ", "T") + "Z")
+  // Native CORS API (instant, no rate limits): Quant, Low-Latency C++, Linux & AI Systems
+  async function fetchHN(query, label) {
+    const url = "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=4&query=" + encodeURIComponent(query);
+    const data = await fetchWithTimeout(url);
+    if (!data || !data.hits) return [];
+    return data.hits
+      .filter(h => h.title && (h.url || h.objectID))
+      .map(h => ({
+        source: label,
+        title: h.title,
+        link: h.url || ("https://news.ycombinator.com/item?id=" + h.objectID),
+        date: new Date(h.created_at)
+      }));
+  }
+
+  // RSS2JSON with strict timeout for Jane Street & Hugging Face
+  async function fetchRSS(rssUrl, label) {
+    const url = "https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(rssUrl);
+    const data = await fetchWithTimeout(url);
+    if (!data || data.status !== "ok" || !data.items) return [];
+    return data.items.slice(0, 2).map(i => ({
+      source: label,
+      title: i.title,
+      link: i.link,
+      date: new Date(i.pubDate.replace(" ", "T") + "Z")
     }));
   }
 
   async function syncFeeds() {
+    if (!statusEl || !listEl) return;
     statusEl.textContent = "(syncing...)";
-    try {
-      const results = await Promise.allSettled(FEEDS.map(fetchFeed));
-      const items = results
-        .filter(r => r.status === "fulfilled")
-        .flatMap(r => r.value)
-        .filter(i => !isNaN(i.date))
-        .sort((a, b) => b.date - a.date)
-        .slice(0, 8);
 
-      if (!items.length) {
-        listEl.innerHTML = "<li>Feed temporarily unavailable — click [sync now] to retry.</li>";
-      } else {
-        listEl.innerHTML = items.map(item => `
-          <li>
-            <span>${formatIST(item.date)} (${timeAgo(item.date)})</span>
-            <strong>[${item.source}]</strong>
-            <a href="${item.link}" target="_blank" rel="noopener">${item.title}</a>
-          </li>
-        `).join("");
-      }
-      countdown = 60;
-      statusEl.textContent = "· synced " + formatIST(new Date()) + " · next sync in " + countdown + "s";
-    } catch (e) {
-      statusEl.textContent = "(sync error)";
+    const results = await Promise.all([
+      fetchHN("quant OR HFT OR trading OR orderbook", "Quant"),
+      fetchHN("C++20 OR Linux kernel OR epoll OR low latency", "Systems"),
+      fetchHN("LLM inference OR CUDA OR AI systems", "AI"),
+      fetchRSS("https://blog.janestreet.com/feed.xml", "Jane Street"),
+      fetchRSS("https://huggingface.co/blog/feed.xml", "Hugging Face")
+    ]);
+
+    const seen = new Set();
+    const items = results
+      .flat()
+      .filter(i => i && !isNaN(i.date) && !seen.has(i.link) && seen.add(i.link))
+      .sort((a, b) => b.date - a.date)
+      .slice(0, 8);
+
+    if (!items.length) {
+      listEl.innerHTML = "<li>Feed temporarily unavailable — click [sync now] to retry.</li>";
+    } else {
+      listEl.innerHTML = items.map(item => `
+        <li>
+          <span>${formatIST(item.date)} (${timeAgo(item.date)})</span>
+          <strong>[${item.source}]</strong>
+          <a href="${item.link}" target="_blank" rel="noopener">${item.title}</a>
+        </li>
+      `).join("");
     }
+
+    countdown = 60;
+    statusEl.textContent = "· synced " + formatIST(new Date()) + " · next sync in " + countdown + "s";
   }
 
-  syncBtn.addEventListener("click", (e) => {
-    e.preventDefault();
-    syncFeeds();
-  });
-
-  updateLocalPostTimes();
-  syncFeeds();
-
-  setInterval(() => {
-    updateLocalPostTimes();
-    countdown = Math.max(0, countdown - 1);
-    if (countdown === 0) {
+  if (syncBtn) {
+    syncBtn.addEventListener("click", (e) => {
+      e.preventDefault();
       syncFeeds();
-    } else if (!statusEl.textContent.includes("syncing")) {
+    });
+  }
+
+  syncFeeds();
+  setInterval(() => {
+    countdown = Math.max(0, countdown - 1);
+    if (countdown === 0) syncFeeds();
+    else if (statusEl && !statusEl.textContent.includes("syncing")) {
       statusEl.textContent = "· next sync in " + countdown + "s";
     }
   }, 1000);
 })();
 </script>
+
 
 {% comment %}
   * [Traffic Sign Recognition and AutoML](/projects/traffic-sign-recognition/)
