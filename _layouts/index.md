@@ -136,6 +136,7 @@ My Cave
   * [Lock-Free L3 Limit Order Book & Matching Engine Simulator](/projects/lock-free-l3-order-book/)
   * [Traffic Sign Recognition and AutoML](/projects/traffic-sign-recognition-automl/)
   * [AMBA APB / AXI4 UVM 1.2 & SVA Verification Suite](/projects/amba-apb-axi4-uvm-sva/)
+  <!-- Temporarily hidden for HRT application:
   * [Automotive CAN 2.0B / RS-485 ECU Telemetry Node](/projects/can-rs485-ecu-telemetry/) *(STM32 · 4-Layer KiCad PCB)*
   * [Electro-Hydraulic PLC & Drive Control System](/projects/electro-hydraulic-plc-drive/) *(IEC 61131-3 ST/LD · Modbus TCP/IP)*
   * [Autonomous Sensor-Fusion & HIL Control Platform](/projects/autonomous-sensor-fusion-hil/) *(C++ · ROS2 · EKF)*
