@@ -136,7 +136,7 @@ My Cave
   * [Linux Kernel Network Telemetry & Packet Anomaly Daemon](/projects/linux-network-telemetry-daemon/) *(C++17 · Linux /proc · Netlink · epoll · TCP/IP)*
   * [Lock-Free L3 Limit Order Book & Matching Engine Simulator](/projects/lock-free-l3-order-book/) *(C++20 · Cache-Line Alignment · Deterministic Replay)*
   * [Inline Pre-Trade Risk & Kill-Switch Gateway](/projects/inline-pre-trade-risk-gateway/) *(C++20 · Branchless · Atomics · Token Bucket)*
-  * [AMBA APB / AXI4 UVM 1.2 & SVA Verification Suite](/projects/amba-apb-axi4-uvm/)
+  * [Redundant UDP Multicast A/B Feed Arbitrator & Gap-Recovery Engine](/projects/udp-multicast-ab-feed-arbitrator/) *(C++20 · UDP Multicast · epoll / recvmmsg · Lock-Free Bitmask)*
 {% comment %}
   * [Traffic Sign Recognition and AutoML](/projects/traffic-sign-recognition/)
   * [Automotive CAN 2.0B / RS-485 ECU Telemetry Node](/projects/automotive-can-ecu/) *(STM32 · 4-Layer KiCad PCB)*
