@@ -131,12 +131,14 @@ My Cave
 </script>
 
 * Projects & Work
+  - Projects & Work
   * Reconfigurable Spatial Tensor Dataflow Engine *(Filed Patent)*
-  * [Linux Kernel Network Telemetry & Packet Anomaly Daemon](/projects/linux-network-telemetry-daemon)
-  * [Lock-Free L3 Limit Order Book & Matching Engine Simulator](/projects/lock-free-l3-order-book/)
-  * [Traffic Sign Recognition and AutoML](/projects/traffic-sign-recognition-automl/)
-  * [AMBA APB / AXI4 UVM 1.2 & SVA Verification Suite](/projects/amba-apb-axi4-uvm-sva/)
-  <!-- Temporarily hidden for HRT application:
-  * [Automotive CAN 2.0B / RS-485 ECU Telemetry Node](/projects/can-rs485-ecu-telemetry/) *(STM32 · 4-Layer KiCad PCB)*
-  * [Electro-Hydraulic PLC & Drive Control System](/projects/electro-hydraulic-plc-drive/) *(IEC 61131-3 ST/LD · Modbus TCP/IP)*
-  * [Autonomous Sensor-Fusion & HIL Control Platform](/projects/autonomous-sensor-fusion-hil/) *(C++ · ROS2 · EKF)*
+  * [Linux Kernel Network Telemetry & Packet Anomaly Daemon](/projects/linux-network-telemetry-daemon/) *(C++17 · Linux /proc · Netlink · epoll · TCP/IP)*
+  * [Lock-Free L3 Limit Order Book & Matching Engine Simulator](/projects/lock-free-l3-order-book/) *(C++20 · Cache-Line Alignment · Deterministic Replay)*
+  * [Autonomous Sensor-Fusion & HIL Control Platform](/projects/autonomous-sensor-fusion/) *(C++ · ROS2 · EKF)*
+  * [AMBA APB / AXI4 UVM 1.2 & SVA Verification Suite](/projects/amba-apb-axi4-uvm/)
+{% comment %}
+  * [Traffic Sign Recognition and AutoML](/projects/traffic-sign-recognition/)
+  * [Automotive CAN 2.0B / RS-485 ECU Telemetry Node](/projects/automotive-can-ecu/) *(STM32 · 4-Layer KiCad PCB)*
+  * [Electro-Hydraulic PLC & Drive Control System](/projects/electro-hydraulic-plc/) *(IEC 61131-3 ST/LD · Modbus TCP/IP)*
+{% endcomment %}
