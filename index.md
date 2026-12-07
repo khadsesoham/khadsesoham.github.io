@@ -24,8 +24,9 @@ My Cave
     * 2026-11-30 [stable audio: fast timing-conditioned latent audio diffusion]({% post_url 2026-11-30-stable-audio-latent-diffusion %})
   * Miscellaneous & Fun
 * [all categories](/categories/)
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; align-items: start; margin: 1.5rem 0;">
-  <div>
+
+  <ul>
+   <li>
     <strong>Projects &amp; Work</strong>
     <ul>
       <li>Reconfigurable Spatial Tensor Dataflow Engine <em>(Filed Patent)</em></li>
@@ -34,7 +35,7 @@ My Cave
       <li><a href="/projects/inline-pre-trade-risk-gateway/">Inline Pre-Trade Risk &amp; Kill-Switch Gateway</a> <em>(C++20 · Branchless · Atomics · Token Bucket)</em></li>
       <li><a href="/projects/udp-multicast-ab-feed-arbitrator/">Redundant UDP Multicast A/B Feed Arbitrator &amp; Gap-Recovery Engine</a> <em>(C++20 · UDP Multicast · epoll / recvmmsg · Lock-Free Bitmask)</em></li>
     </ul>
-  </div>
+  </li>
  
  <ul>
   <li>
