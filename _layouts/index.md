@@ -133,6 +133,7 @@ My Cave
 * Projects & Work
   * Reconfigurable Spatial Tensor Dataflow Engine *(Filed Patent)*
   * [Linux Kernel Network Telemetry & Packet Anomaly Daemon](/projects/linux-network-telemetry-daemon)
+  * [Lock-Free L3 Limit Order Book & Matching Engine Simulator](/projects/lock-free-l3-order-book/)
   * [Traffic Sign Recognition and AutoML](/projects/traffic-sign-recognition-automl/)
   * [AMBA APB / AXI4 UVM 1.2 & SVA Verification Suite](/projects/amba-apb-axi4-uvm-sva/)
   * [Automotive CAN 2.0B / RS-485 ECU Telemetry Node](/projects/can-rs485-ecu-telemetry/) *(STM32 · 4-Layer KiCad PCB)*
